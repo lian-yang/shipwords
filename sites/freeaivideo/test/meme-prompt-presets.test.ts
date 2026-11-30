@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { getLocale, overwriteGetLocale } from '../src/paraglide/runtime.js';
+import { getLocale, overwriteGetLocale } from '~/paraglide/runtime.js';
 import { Route as BicepRoute } from '../src/routes/bicep-heart-ai';
 import { Route as FancyCafeRoute } from '../src/routes/fancy-cafe-ai';
 import { Route as FrutigerRoute } from '../src/routes/frutiger-aero-yams';
