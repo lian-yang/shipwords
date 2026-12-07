@@ -88,6 +88,11 @@ describe('guide pages', () => {
           // React writes the attribute as dateTime; HTML attribute names are case-insensitive.
           expect(html, `${path}: visible date`).toMatch(/<time datetime="/i);
           expect(html, `${path}: spec table`).toContain('<table class="spec-table">');
+          // A guide page cites at least one outside source, as a citation with a real outbound link.
+          expect(
+            html.match(/<cite><a href="https:\/\/[^"]+"/g)?.length ?? 0,
+            `${path}: cited source`,
+          ).toBeGreaterThanOrEqual(1);
           expect(html.match(/<h3>/g)?.length ?? 0, `${path}: question headings`).toBeGreaterThanOrEqual(2);
 
           for (const [, preset] of html.matchAll(/href="\/\?preset=([^&#]+)#tool"/g))

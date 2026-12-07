@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { m } from '~/paraglide/messages.js';
 import { getLocale } from '~/paraglide/runtime.js';
 import { EditorialHeader } from '~/site/editorial-header';
-import { trialModels } from '~/site/public-offer';
+import { photoTrialModels, trialModels } from '~/site/public-offer';
 import site from '../../site.config';
 
 // New Year trend explainer page. The scene description follows the two pages cited in the text (checked
@@ -121,6 +121,10 @@ function Hello2027Page() {
             <tr>
               <th scope="row">{m.pages_hello2027_spec_output_label()}</th>
               <td>{m.pages_hello2027_spec_output_value()}</td>
+            </tr>
+            <tr>
+              <th scope="row">{m.pages_hello2027_spec_trial_label()}</th>
+              <td>{m.pages_hello2027_spec_trial_value({ count: photoTrialModels.length, ...trialRange })}</td>
             </tr>
           </tbody>
         </table>

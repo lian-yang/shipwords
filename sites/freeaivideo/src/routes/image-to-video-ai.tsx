@@ -9,6 +9,7 @@ import site from '../../site.config';
 // The free terms and the model table below come from the live configuration. Bump UPDATED when this page's own
 // text changes; the table needs no date of its own because it cannot drift from the generator.
 const UPDATED = '2026-12-07';
+const OMNI_DOC = 'https://aistudio.google.com/docs/omni';
 
 function pageFacts() {
   const locale = getLocale();
@@ -140,6 +141,13 @@ function MemePage() {
           </tbody>
         </table>
       </div>
+      <p>
+        {m.pages_image_to_video_sources_prefix()}{' '}
+        <cite>
+          <a href={OMNI_DOC}>{m.pages_image_to_video_cite_docs()}</a>
+        </cite>
+        {m.pages_image_to_video_sources_suffix()}
+      </p>
       <h2>{m.pages_image_to_video_prompt_heading()}</h2>
       <ul>
         <li>{m.pages_image_to_video_prompt_a()}</li>
