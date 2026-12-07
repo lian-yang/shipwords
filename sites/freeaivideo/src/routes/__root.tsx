@@ -182,6 +182,9 @@ function Layout() {
               <Link to="/red-carpet-ai">{m.common_footer_redcarpet()}</Link>
               <Link to="/mulmannan-gwangeo-ai">{m.common_footer_mulmannan()}</Link>
               <Link to="/when-two-legends-try-to-make-coffee">{m.common_footer_coffeelegends()}</Link>
+              <Link to="/hello-2027-ai-video">{m.common_footer_hello2027()}</Link>
+              <Link to="/gemini-omni-1-2-flash">{m.common_footer_gemini_omni()}</Link>
+              <Link to="/models">{m.common_footer_models()}</Link>
               <Link to="/paws-at-you-ai">{m.common_footer_paws()}</Link>
               <Link to="/bicep-heart-ai">{m.common_footer_bicep()}</Link>
               <Link to="/epic-dunk-ai">{m.common_footer_epicdunk()}</Link>
@@ -559,6 +562,9 @@ function HeaderLinks({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <Link to="/" activeOptions={{ exact: true }} onClick={onNavigate}>
         {m.common_nav_create()}
+      </Link>
+      <Link to="/image-to-video-ai" onClick={onNavigate}>
+        {m.common_nav_photo()}
       </Link>
       <Link to="/" hash="cases" activeOptions={{ exact: true, includeHash: true }} onClick={onNavigate}>
         {m.common_nav_examples()}

@@ -57,10 +57,15 @@ export function getFaqs(): readonly Faq[] {
       answer: m.home_faq_model_answer({ models: modelCount, trials: trialModels.length }),
       link: { href: '/seedance-2-5-free', label: m.home_faq_model_link() },
     },
-    { question: m.home_faq_photo_question(), answer: m.home_faq_photo_answer() },
+    {
+      question: m.home_faq_photo_question(),
+      answer: m.home_faq_photo_answer(),
+      link: { href: '/image-to-video-ai', label: m.home_faq_photo_link() },
+    },
     {
       question: m.home_faq_duration_question(),
       answer: m.home_faq_duration_answer({ settings: trialSettings }),
+      link: { href: '/models', label: m.home_faq_models_link() },
     },
     { question: m.home_faq_aspect_question(), answer: m.home_faq_aspect_answer() },
     {

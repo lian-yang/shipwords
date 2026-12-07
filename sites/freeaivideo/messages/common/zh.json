@@ -31,6 +31,8 @@
   "common_plan_for_selection": "仅此套餐按当前设置（每次 {cost} 积分）最多可提交 {count} 次生成请求。",
   "common_plan_one_for_selection": "仅此套餐按当前设置（每次 {cost} 积分）最多可提交一次生成请求。",
   "common_plan_not_enough_for_selection": "仅此套餐不足以按当前设置（每次 {cost} 积分）提交一次生成请求。",
+  "common_plan_selection_cost": "当前设置每次请求需要 {cost} 积分。",
+  "common_plan_selection_remaining": "提交这些请求后，此套餐还剩 {credits} 积分。",
   "common_pay_refund_policy": "退款政策",
   "common_pricing_dialog_title": "购买积分",
   "common_sign_in_dialog_title": "登录后继续",
@@ -475,5 +477,9 @@
   "common_footer_ninja_cat": "忍者猫揭面",
   "common_footer_no_chick_fil_a_sauce": "Chick-fil-A 酱梗",
   "common_footer_nyc_orbit": "纽约 360 环绕",
-  "common_footer_old_couple_money_slap": "老夫妻拍钱梗"
+  "common_footer_old_couple_money_slap": "老夫妻拍钱梗",
+  "common_footer_hello2027": "Hello 2027 AI 视频",
+  "common_footer_gemini_omni": "Gemini Omni 1.2 Flash",
+  "common_footer_models": "视频模型",
+  "common_nav_photo": "照片转视频"
 }

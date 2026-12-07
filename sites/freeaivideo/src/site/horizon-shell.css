@@ -514,6 +514,73 @@ body:has(> .horizon-site) {
   margin-bottom: 3px;
 }
 
+/* Spec tables, question groups and h3 subheads sit in the reading column like the paragraphs around them. */
+.horizon-inner main > .horizon-editorial > :is(h3, section, .spec-table-scroll) {
+  width: min(100%, var(--editorial-body));
+  margin-inline: auto;
+}
+
+.horizon-inner main > .horizon-editorial > h3,
+.horizon-inner main > .horizon-editorial > section > h3 {
+  margin-block: 26px 8px;
+  color: var(--color-ink);
+}
+
+.horizon-inner main > .horizon-editorial > section > p {
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.74;
+  overflow-wrap: anywhere;
+}
+
+.horizon-inner main > .horizon-editorial > section > p > a {
+  color: var(--color-accent);
+  text-decoration-color: #8273b0;
+}
+
+/* Tables scroll inside their own frame on phones instead of widening the page. */
+.horizon-editorial .spec-table-scroll {
+  margin-block: 18px;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
+.horizon-editorial .spec-table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.horizon-editorial .spec-table :is(th, td) {
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+  text-align: left;
+  color: var(--color-muted);
+  /* break-word, not anywhere: a narrow phone keeps "Format" whole and scrolls the table instead of splitting it. */
+  overflow-wrap: break-word;
+}
+
+.horizon-editorial .spec-table th {
+  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.horizon-editorial .spec-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.horizon-editorial .spec-table :is(th, td) strong {
+  color: var(--color-ink);
+}
+
 .horizon-inner main > .horizon-editorial > .case {
   overflow: hidden;
   margin-top: clamp(24px, 4vw, 44px);

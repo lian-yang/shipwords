@@ -14,12 +14,20 @@ import site from '../../site.config';
 // Change prices in site.config.ts only.
 
 const OPEN_EVENT = 'site:pricing';
+let currentSelectionCost: number | null = null;
 /** Checkout success and cancel both return here; on resume the home page restores the generator from sessionStorage and shows a notice. */
 export const RESUME_PATH = '/?resume=1#tool';
 
+/** Keep navigation and account purchase entry points in sync with the mounted paid generator. */
+export function setPricingSelection(cost: number | null) {
+  currentSelectionCost = cost;
+}
+
 export function openPricing(source: string, requiredCredits?: number) {
   track('pricing_open', { source });
-  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { requiredCredits } }));
+  window.dispatchEvent(
+    new CustomEvent(OPEN_EVENT, { detail: { requiredCredits: requiredCredits ?? currentSelectionCost } }),
+  );
 }
 
 export function formatPrice(product: Product) {
@@ -88,6 +96,7 @@ const root = getRouteApi('__root__');
 export function PackEstimate({ credits, cost }: { credits: number; cost?: number | null }) {
   if (cost == null || !Number.isSafeInteger(cost) || cost <= 0) return null;
   const count = Math.floor(credits / cost);
+  const remaining = credits % cost;
   return (
     <p className="muted small">
       {count === 0
@@ -95,6 +104,7 @@ export function PackEstimate({ credits, cost }: { credits: number; cost?: number
         : count === 1
           ? m.common_plan_one_for_selection({ cost: cost.toLocaleString() })
           : m.common_plan_for_selection({ count: count.toLocaleString(), cost: cost.toLocaleString() })}
+      {count > 0 && ` ${m.common_plan_selection_remaining({ credits: remaining.toLocaleString() })}`}
     </p>
   );
 }
@@ -159,6 +169,9 @@ export function Plans({
 
   return (
     <>
+      {selectedCost != null && Number.isSafeInteger(selectedCost) && selectedCost > 0 && (
+        <p className="muted small">{m.common_plan_selection_cost({ cost: selectedCost.toLocaleString() })}</p>
+      )}
       <div className="plans" ref={plansRef}>
         {site.products.map((product) => (
           <article key={product.id} className="plan">

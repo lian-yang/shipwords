@@ -15,6 +15,12 @@ describe('pricing pack estimates', () => {
     expect(render(100, 101)).toContain('does not cover one request');
   });
 
+  it('shows the pack credits remaining after its maximum covered requests', () => {
+    expect(render(100, 67)).toContain('Remaining pack balance after those requests: 33');
+    expect(render(100, 20)).toContain('Remaining pack balance after those requests: 0');
+    expect(render(100, 101)).not.toContain('Remaining pack balance');
+  });
+
   it('does not imply a free or unknown selection has a paid estimate', () => {
     expect(render(100, 0)).toBe('');
     expect(render(100, null)).toBe('');

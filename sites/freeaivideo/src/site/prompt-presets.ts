@@ -333,6 +333,9 @@ const presets: Record<string, () => string> = {
   'no-chick-fil-a-sauce': m.pages_no_chick_fil_a_sauce_prompt_a,
   'nyc-360-orbit': m.pages_nyc_orbit_prompt_a,
   'old-couple-money-slap': m.pages_old_couple_money_slap_prompt_a,
+  'hello-2027': m.pages_hello2027_prompt_1,
+  'hello-2027-sunrise': m.pages_hello2027_prompt_2,
+  'hello-2027-pet': m.pages_hello2027_prompt_3,
 };
 
 export function getPromptPreset(id: string): string | undefined {

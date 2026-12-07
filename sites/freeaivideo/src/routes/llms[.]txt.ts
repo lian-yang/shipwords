@@ -44,6 +44,31 @@ export const Route = createFileRoute('/llms.txt')({
               description:
                 'Generate a short AI video from a text prompt or a reference photo, depending on the model.',
             },
+            // Core pages stay above the trend pages, so readers meet the product before a long list.
+            {
+              title: 'Video Models, Free Trials and Credit Costs',
+              path: '/models',
+              description:
+                'Every model with its free trial settings, credit settings and credit prices, generated from the live configuration.',
+            },
+            {
+              title: 'Free AI Image to Video Generator',
+              path: '/image-to-video-ai',
+              description:
+                'Turn one photo into a short clip without an account. How it works, the free trial terms and three editable motion prompts.',
+            },
+            {
+              title: 'Gemini Omni 1.2 Flash Video Generator',
+              path: '/gemini-omni-1-2-flash',
+              description:
+                'Try Gemini Omni 1.2 Flash with the daily free trial or credits. Settings, credit costs and how it differs from Google Flow.',
+            },
+            {
+              title: 'Hello 2027 AI Video',
+              path: '/hello-2027-ai-video',
+              description:
+                'The New Year photo-to-video trend: climb giant 2027 numbers on a mountain summit. Three editable prompts and a free daily trial.',
+            },
             {
               title: 'Frequently Asked Questions',
               path: '/#faq',
@@ -729,12 +754,6 @@ export const Route = createFileRoute('/llms.txt')({
               path: "/im-a-celebrity-jungle-filter-ai",
               description:
                 "A jungle cast-portrait selfie guide with editable prompts and optional single-photo input.",
-            },
-            {
-              title: "Image to Video AI",
-              path: "/image-to-video-ai",
-              description:
-                "A still-photo-to-clip guide with editable motion prompts and optional single-photo input.",
             },
             {
               title: "Kung Fu Wall Climb AI",

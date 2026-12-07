@@ -24,7 +24,7 @@ import { CreditSummary, creditShortfall } from '~/site/credit-summary';
 import { getFaqs } from '~/site/faq';
 import { HorizonScene } from '~/site/horizon-scene';
 import { SUPPORT_EMAIL } from '~/site/legal';
-import { Plans, PricingLink } from '~/site/pricing';
+import { Plans, PricingLink, setPricingSelection } from '~/site/pricing';
 import { getPromptPreset } from '~/site/prompt-presets';
 import { trialModels } from '~/site/public-offer';
 import { openSignIn } from '~/site/sign-in';
@@ -252,6 +252,11 @@ function ToolPage() {
         ? trials.data?.signup.status !== 'available' || !trials.data.verificationAvailable
         : false;
 
+  useEffect(() => {
+    setPricingSelection(restored && !freeMode ? cost : null);
+    return () => setPricingSelection(null);
+  }, [restored, freeMode, cost]);
+
   // The button is disabled when a trial cannot be used, so a click event would
   // miss these visitors. Record the displayed unavailable state once per reason.
   const unavailableSeen = useRef(new Set<string>());
@@ -451,6 +456,16 @@ function ToolPage() {
               <span className="horizon-signup-label">{m.home_horizon_signup()}</span>
             </h1>
             <p className="lead">{m.home_lead({ count: trialModels.length })}</p>
+            {/* First-screen pointer to the photo workflow; the lead above stays the general description. */}
+            <p className="tool-photo-entry">
+              <span>{m.home_photo_entry_prefix()}</span>
+              <a href="/?preset=image-to-video#tool">{m.home_photo_entry_try()}</a>
+              {/* The separator stays with the guide link, so a wrapped line never ends on a bare dot. */}
+              <span className="tool-photo-entry-tail">
+                <span aria-hidden="true">{m.home_photo_entry_sep()}</span>{' '}
+                <a href="/image-to-video-ai">{m.home_photo_entry_guide()}</a>
+              </span>
+            </p>
           </div>
           <SceneStage onApply={() => applyPrompt(m.home_horizon_prompt())} />
           <form id="composer" onSubmit={onSubmit} className="tool-form" aria-busy={!restored || submitting}>
@@ -555,6 +570,15 @@ function ToolPage() {
                 </Select>
               </label>
             </div>
+            <div className="muted small">
+              <p>{m.home_model_task_guidance()}</p>
+              <p>{m.home_model_task_limits()}</p>
+              {freeMode && (
+                <button type="button" className="link-button" onClick={() => chooseMode('paid')}>
+                  {m.home_model_compare_paid()}
+                </button>
+              )}
+            </div>
             {model.maxReferences > 0 && (
               <label className="upload-control">
                 <span className="upload-icon" aria-hidden="true">
@@ -577,6 +601,11 @@ function ToolPage() {
             )}
             {videoOptions.requiresReference && (
               <p className="muted small">{m.home_tool_reference_required()}</p>
+            )}
+            {model.maxReferences > 0 && (
+              <p className="muted small">
+                {m.home_reference_content_notice()} <a href="/terms">{m.home_reference_content_terms()}</a>
+              </p>
             )}
             {references.length > 0 && (
               <div className="references">
@@ -1121,15 +1150,18 @@ export function JobCard({ job, email, onCancel }: { job: PublicJob; email?: stri
         </div>
       )}
       {job.status === 'failed' && (
-        <p className="error">
-          {job.costCredits === 0
-            ? m.home_job_failed_free()
-            : job.settlement === 'refunded'
-              ? m.home_job_failed()
-              : job.settlement === 'charged'
-                ? m.home_job_failed_charged({ jobId: job.id })
-                : m.home_job_failed_pending({ jobId: job.id })}
-        </p>
+        <>
+          <p className="error">
+            {job.costCredits === 0
+              ? m.home_job_failed_free()
+              : job.settlement === 'refunded'
+                ? m.home_job_failed()
+                : job.settlement === 'charged'
+                  ? m.home_job_failed_charged({ jobId: job.id })
+                  : m.home_job_failed_pending({ jobId: job.id })}
+          </p>
+          <p className="muted small">{m.home_reference_content_failed()}</p>
+        </>
       )}
       {job.status === 'canceled' && (
         <p className="muted">

@@ -1,6 +1,6 @@
 # Free AI Video · Event Horizon
 
-The first screen pairs a working video generator with an interactive black hole. The left column leads with a compact description and keeps the prompt, source image, model, delivery format and generation type in one form. A larger viewport on the right shows the camera orbit and changing light. On phones the prompt follows the scene directly.
+The first screen pairs a working video generator with an interactive black hole. The left column leads with a compact description and keeps the prompt, source image, model, delivery format and generation type in one form. A larger viewport on the right shows the camera orbit and changing light. On phones the prompt follows the scene directly. Under the description, one quiet line points photo owners to the image-to-video workflow: a link that loads the starter prompt and a link to the guide.
 
 ## Composition and type
 
@@ -13,6 +13,8 @@ The first screen pairs a working video generator with an interactive black hole.
 ## Guide and utility layouts
 
 Give searchable guides, legal pages and API documentation a shared opening panel that uses their actual title and introduction. Carry the scene's orbital lines into the panel through quiet CSS decoration. Keep guides readable in a single column. Fit API code blocks and the admin tables to their own scroll areas. Account, sign-in, payment return and error pages use the same tokens with a narrower layout suited to their controls.
+
+Guide pages that compare settings use a spec table in the reading column: the same surface and divider lines as the prompt lists, a tinted header column and a scroll area of its own on narrow screens. Question groups and subheads (h3) use the ink color and sit in the same column as the paragraphs.
 
 Keep the reading order, visible headings and FAQ answers tied to each route's topic. Use direct labels for actions and describe what they do. Keep names, attribution, examples, prices, requirements and policy wording accurate. Preserve paths, redirects, HTML metadata, discovery files, structured data, media and internal link destinations. Compare these in the rendered HTML across the sitemap before and after changing the layout.
 
