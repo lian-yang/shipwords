@@ -10,6 +10,7 @@ export type RelatedSlug =
   | 'ai-claw-machine'
   | 'ai-cow-makeup'
   | 'ai-dog-dj'
+  | 'ai-kissing-video-generator'
   | 'ai-mermaid-transformation'
   | 'ai-pet-taxi'
   | 'ai-rap-battle'
@@ -383,6 +384,11 @@ export const RELATED_PAGES: readonly RelatedPage[] = [
     slug: 'ai-dog-dj',
     theme: 'pets',
     title: () => m.pages_ai_dog_dj_title(),
+  },
+  {
+    slug: 'ai-kissing-video-generator',
+    theme: 'romance',
+    title: () => m.pages_ai_kissing_video_title(),
   },
   {
     slug: 'ai-mermaid-transformation',

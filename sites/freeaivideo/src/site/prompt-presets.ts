@@ -336,6 +336,7 @@ const presets: Record<string, () => string> = {
   'hello-2027': m.pages_hello2027_prompt_1,
   'hello-2027-sunrise': m.pages_hello2027_prompt_2,
   'hello-2027-pet': m.pages_hello2027_prompt_3,
+  'ai-kissing-video-generator': m.pages_ai_kissing_video_prompt_a,
 };
 
 export function getPromptPreset(id: string): string | undefined {

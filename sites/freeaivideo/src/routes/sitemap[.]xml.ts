@@ -340,6 +340,7 @@ export const PAGES = [
   '/no-chick-fil-a-sauce-ai',
   '/nyc-360-orbit-ai',
   '/old-couple-money-slap-ai',
+  '/ai-kissing-video-generator',
   '/privacy',
   '/terms',
   '/refunds',
