@@ -16,6 +16,7 @@ import { EditorialHeader } from '~/site/editorial-header';
 import shellCss from '~/site/horizon-shell.css?url';
 import { SUPPORT_EMAIL } from '~/site/legal';
 import { PricingDialog, PricingLink } from '~/site/pricing';
+import { RelatedPages, relatedPages } from '~/site/related-pages';
 import { openSignIn, promptGoogleOneTap, SignInDialog } from '~/site/sign-in';
 import appCss from '~/site/styles.css?url';
 import site from '../../site.config';
@@ -76,6 +77,7 @@ function Document({ children }: { children: ReactNode }) {
 
 function Layout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const related = relatedPages(pathname);
   const pageClass = pathname === '/' ? 'page horizon-site' : 'page horizon-site horizon-inner';
   const config = Route.useLoaderData();
   const auth = authClient(config.googleClientId);
@@ -167,6 +169,15 @@ function Layout() {
               {m.common_footer_guides()}
               <span className="footer-guides-icon" aria-hidden="true" />
             </summary>
+            {/* Same-theme links first, so every editorial page links out to its neighbours. */}
+            {related.length > 0 && (
+              <>
+                <p>{m.common_footer_related()}</p>
+                <nav aria-label={m.common_footer_related()}>
+                  <RelatedPages pages={related} />
+                </nav>
+              </>
+            )}
             <nav aria-label={m.common_footer_guides()}>
               <Link to="/shoulder-carry-ai">{m.common_footer_shoulder()}</Link>
               <Link to="/tough-like-a-gorilla-ai">{m.common_footer_gorilla()}</Link>

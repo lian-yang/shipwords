@@ -9,6 +9,13 @@ import { checkSite, devVars, stringLiterals } from './check-site.mjs';
 import { isWorktree, portFor, sitePort } from './dev-port.mjs';
 import { readSiteConfig, readStatus, setVar, TOOLS_ROOT } from './lib.mjs';
 import { createSite, nextDevPort, parseArgs, validateSlug } from './new-site.mjs';
+import {
+  OUTPUT as RELATED_OUTPUT,
+  relatedIndex,
+  relatedIndexProblems,
+  renderRelatedIndex,
+  themeOf,
+} from './related-index.mjs';
 import { listenArgs, parseVars } from './stripe-listen.mjs';
 
 const crawlHtml = `<html><head><title>Photo studio</title><meta content="Make a video" name="description"><link href="https://example.com" rel="canonical"></head><body><h1>Photo studio</h1><p>One photo. $9.98.</p><script type="application/ld+json">{"@type":"VideoObject","uploadDate":"2026-10-27T15:02:46Z"}</script></body></html>`;
@@ -327,4 +334,47 @@ test('new site: dev ports are 10 apart from 5110', () => {
   assert.equal(devPort, 5120);
   assert.equal(sitePort(target), 5120);
   fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('related index: each editorial route gets its title message and a theme', () => {
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), 'related-index-'));
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(site, file)), { recursive: true });
+    fs.writeFileSync(path.join(site, file), text);
+  };
+  write(
+    'messages/pages/en.json',
+    JSON.stringify({ pages_gta_dog_title: 'GTA dog', pages_snow_cat_title: 'Snow cat' }),
+  );
+  write(
+    'src/routes/gta-dog.tsx',
+    "export const Route = createFileRoute('/gta-dog')({});\n<EditorialHeader title={m.pages_gta_dog_title()} />",
+  );
+  write(
+    'src/routes/snow-cat.tsx',
+    "createFileRoute('/snow-cat')\nEditorialHeader title={m.pages_snow_cat_title()}",
+  );
+  write('src/routes/login.tsx', "createFileRoute('/login')");
+  const pages = [
+    { slug: 'gta-dog', titleKey: 'pages_gta_dog_title', theme: 'gta' },
+    { slug: 'snow-cat', titleKey: 'pages_snow_cat_title', theme: 'pets' },
+  ];
+  assert.deepEqual(relatedIndex(site), pages);
+  assert.match(renderRelatedIndex(pages), /title: \(\) => m\.pages_gta_dog_title\(\)/);
+
+  // Rules are ordered: a dog in a GTA page stays with GTA, a tool hub is never a trend.
+  assert.equal(themeOf('dog-playing-gta-6-ai'), 'gta');
+  assert.equal(themeOf('christmas-cat-snow-ai'), 'christmas');
+  assert.equal(themeOf('second-day-of-boxing-ai'), 'christmas');
+  assert.equal(themeOf('image-to-video-ai'), 'tools');
+  assert.equal(themeOf('whatever-trend-ai'), 'trends');
+
+  // Sites without an index are not checked; a stale one fails the site check.
+  assert.deepEqual(relatedIndexProblems(site), []);
+  fs.mkdirSync(path.join(site, 'src/site'), { recursive: true });
+  fs.writeFileSync(path.join(site, RELATED_OUTPUT), 'export const RELATED_PAGES = [];\n');
+  assert.match(relatedIndexProblems(site).join(), /out of date/);
+  fs.writeFileSync(path.join(site, RELATED_OUTPUT), renderRelatedIndex(pages));
+  assert.deepEqual(relatedIndexProblems(site), []);
+  fs.rmSync(site, { recursive: true, force: true });
 });

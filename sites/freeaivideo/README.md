@@ -24,6 +24,10 @@ Issuance and usage markers live in existing `quota_counters` rows. Conditional a
 
 Accepted free requests use their allowance even if later canceled or failed. They have no `quotaJson` automatic-return path, preventing a supplier charge or unknown dispatch outcome from enabling repeated free attempts. Validation, verification and transaction failures before acceptance do not consume the allowance. Paid jobs retain the shared credit settlement behavior.
 
+## Related links in the footer
+
+Every editorial page links to up to eight pages on the same theme, placed above the curated guide list. The pairs come from `src/site/related-index.ts`, which `tools/related-index.mjs` generates from the routes: each page's `EditorialHeader` title and a theme picked by the keyword rules in that script. Run `node tools/related-index.mjs sites/freeaivideo` after adding pages. The site `check` fails while the index is stale. When a new cluster of pages has no theme yet, add a keyword to `THEMES`.
+
 ## Verification and deployment
 
 Use the site `check` script and the isolated workerd/D1 tests in [test/README.md](test/README.md). Tests mock upstream and CAPTCHA requests and cannot spend production credits. Deployment uses the established Worker, D1, R2 and Workflow bindings; this feature requires no database migration or new resource.

@@ -4,6 +4,7 @@
 // *.server.ts files and no .dev.vars values, and that the site imports no other site.
 import fs from 'node:fs';
 import path from 'node:path';
+import { relatedIndexProblems } from './related-index.mjs';
 
 const REQUIRED_FILES = [
   'README.md',
@@ -229,6 +230,7 @@ export function checkSite(dir) {
       problems.push(`${path.relative(dir, file)} imports another site`);
     }
   }
+  problems.push(...relatedIndexProblems(dir));
   return problems;
 }
 
