@@ -31,6 +31,10 @@ export const Route = createFileRoute('/ai-kissing-video-generator')({
               question: m.pages_ai_kissing_video_question_free(),
               answer: m.pages_ai_kissing_video_answer_free(),
             },
+            {
+              question: m.pages_ai_kissing_video_question_signup(),
+              answer: m.pages_ai_kissing_video_answer_signup(),
+            },
           ].map(({ question, answer }) => ({
             '@type': 'Question',
             name: question,
@@ -79,6 +83,9 @@ function MemePage() {
       </p>
       <p>
         <strong>{m.pages_ai_kissing_video_question_free()}</strong> {m.pages_ai_kissing_video_answer_free()}
+      </p>
+      <p>
+        <strong>{m.pages_ai_kissing_video_question_signup()}</strong> {m.pages_ai_kissing_video_answer_signup()}
       </p>
       <p>
         {m.pages_ai_kissing_video_ready()}{' '}

@@ -9136,9 +9136,9 @@
   "pages_image_to_video_related_mid": "or read about",
   "pages_image_to_video_related_omni": "Gemini Omni 1.2 Flash",
   "pages_image_to_video_related_suffix": ".",
-  "pages_ai_kissing_video_meta_title": "AI Kissing Video Generator: One Photo, One Kiss | {siteName}",
-  "pages_ai_kissing_video_meta_description": "Make an AI kissing video from one photo of the two of you. The photo is the first frame and a short prompt does the lean-in. Free daily trial when available.",
-  "pages_ai_kissing_video_title": "AI kissing video generator: one photo, one kiss",
+  "pages_ai_kissing_video_meta_title": "Free AI Kissing Video Generator, No Sign-Up | {siteName}",
+  "pages_ai_kissing_video_meta_description": "Make an AI kissing video from one photo of the two of you. Free daily trial, no sign-up when allowance remains. The photo is the first frame.",
+  "pages_ai_kissing_video_title": "Free AI kissing video generator, no sign-up",
   "pages_ai_kissing_video_intro": "An AI kissing video starts with a photograph of two people and ends with them kissing. The photo is the first frame, so the faces, the clothes and the place are already right; the prompt only has to get the two of you to lean in. It is the couple version of image to video, and it works for the same reason: before and after are the same picture. Valentine's Day on February 14 is the obvious occasion. An anniversary, or a stretch of living in two cities, works just as well.",
   "pages_ai_kissing_video_generate_link": "Make your kissing video",
   "pages_ai_kissing_video_format_heading": "Hold, lean, kiss",
@@ -9160,7 +9160,9 @@
   "pages_ai_kissing_video_question_exact": "Will it look like us?",
   "pages_ai_kissing_video_answer_exact": "At the start, yes: the first frame is your photo. Once the heads move, faces can soften, especially in a close-up. Keep the movement small, keep the faces clear in the photo and try a few times. Sound depends on the model, so add your own audio if the clip is silent.",
   "pages_ai_kissing_video_question_free": "Can I try it for free?",
-  "pages_ai_kissing_video_answer_free": "One daily free trial per device when available, subject to shared limits. Trial settings and credit costs depend on the selected model and are shown in the generator.",
+  "pages_ai_kissing_video_answer_free": "Yes. The daily free trial needs no account: one request per device per day, while the shared daily allowance lasts. Trial settings and credit costs depend on the selected model and are shown in the generator.",
+  "pages_ai_kissing_video_question_signup": "Do I need to sign up?",
+  "pages_ai_kissing_video_answer_signup": "No. The daily free trial works without an account. You only need an account to buy credits, for example once the day's free allowance is used up.",
   "pages_ai_kissing_video_ready": "One photo, one small lean, one kiss.",
   "pages_ai_kissing_video_open_generator": "Open the starter prompt"
 }

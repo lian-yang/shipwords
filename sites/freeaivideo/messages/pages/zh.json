@@ -9136,9 +9136,9 @@
   "pages_image_to_video_related_mid": "，或了解",
   "pages_image_to_video_related_omni": "Gemini Omni 1.2 Flash",
   "pages_image_to_video_related_suffix": "。",
-  "pages_ai_kissing_video_meta_title": "AI 接吻视频生成器：一张照片，一个吻 | {siteName}",
-  "pages_ai_kissing_video_meta_description": "用一张你们两个人的照片做 AI 接吻视频。照片是第一帧，一句短提示词让两人凑近。每日免费试用（视额度情况而定）。",
-  "pages_ai_kissing_video_title": "AI 接吻视频生成器：一张照片，一个吻",
+  "pages_ai_kissing_video_meta_title": "免费 AI 接吻视频生成器，无需注册 | {siteName}",
+  "pages_ai_kissing_video_meta_description": "用一张你们两个人的照片做 AI 接吻视频。每日免费试用，额度内无需注册。照片就是第一帧。",
+  "pages_ai_kissing_video_title": "免费 AI 接吻视频生成器，无需注册",
   "pages_ai_kissing_video_intro": "AI 接吻视频从一张两个人的照片开始，到两人亲上去结束。照片就是第一帧，所以脸、衣服和地点已经是对的，提示词只需要让你们俩凑近。它是图生视频的情侣版，好看的原因也一样：前后是同一张画。情人节（2 月 14 日）是最顺手的由头；纪念日，或者两个人分居两地的日子，也一样合适。",
   "pages_ai_kissing_video_generate_link": "做你们的接吻视频",
   "pages_ai_kissing_video_format_heading": "停一下，凑近，亲上去",
@@ -9160,7 +9160,9 @@
   "pages_ai_kissing_video_question_exact": "做出来像我们吗？",
   "pages_ai_kissing_video_answer_exact": "开头像：第一帧就是你的照片。头一动之后，脸可能会走样，特写里更明显。动作小一点，照片里的脸清楚一点，多试几次。有没有声音取决于模型，片段没声音的话请自己配。",
   "pages_ai_kissing_video_question_free": "可以免费试吗？",
-  "pages_ai_kissing_video_answer_free": "设备每天一次免费试用（视共享额度情况而定）。试用设置与积分消耗取决于所选模型，均显示在生成器中。",
+  "pages_ai_kissing_video_answer_free": "可以。每日免费试用不需要账号：每台设备每天一次，当日共享额度用完为止。试用设置与积分消耗取决于所选模型，均显示在生成器中。",
+  "pages_ai_kissing_video_question_signup": "需要注册吗？",
+  "pages_ai_kissing_video_answer_signup": "不需要。每日免费试用不用账号就能用。只有买积分时才需要账号，比如当天的免费额度用完之后。",
   "pages_ai_kissing_video_ready": "一张照片，一次小小的凑近，一个吻。",
   "pages_ai_kissing_video_open_generator": "打开起始提示词"
 }
