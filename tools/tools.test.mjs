@@ -361,6 +361,11 @@ test('related index: each editorial route gets its title message and a theme', (
   ];
   assert.deepEqual(relatedIndex(site), pages);
   assert.match(renderRelatedIndex(pages), /title: \(\) => m\.pages_gta_dog_title\(\)/);
+  // Slugs are emitted as literals so the footer can build typed router links from them.
+  assert.match(
+    renderRelatedIndex(pages),
+    /export type RelatedSlug =\n(?: {2}\| '[a-z0-9-]+'\n)* {2}\| '[a-z0-9-]+';\n\nexport interface RelatedPage \{\n {2}slug: RelatedSlug;/,
+  );
 
   // Rules are ordered: a dog in a GTA page stays with GTA, a tool hub is never a trend.
   assert.equal(themeOf('dog-playing-gta-6-ai'), 'gta');

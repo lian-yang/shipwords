@@ -1,7 +1,9 @@
+import { Link } from '@tanstack/react-router';
 import { RELATED_PAGES, type RelatedPage } from '~/site/related-index';
 
 const LIMIT = 8;
-const BY_SLUG = new Map(RELATED_PAGES.map((page) => [page.slug, page]));
+// Keyed by plain string: the lookup comes from the URL bar, only the link targets need the literals.
+const BY_SLUG = new Map<string, RelatedPage>(RELATED_PAGES.map((page) => [page.slug, page]));
 
 // Same theme first. Small themes are topped up from the general trend pool, except tool hubs,
 // which link to the other hubs only. The offset is a hash of the slug, so server and client pick
@@ -33,11 +35,12 @@ function rotate(items: readonly RelatedPage[], offset: number, count: number): R
   return slice;
 }
 
-// Rendered inside the footer guides block on every editorial page.
+// Rendered inside the footer guides block on every editorial page. Router links, like the curated
+// guides below them, so a click stays on the page and the footer re-reads the new pathname.
 export function RelatedPages({ pages }: { pages: readonly RelatedPage[] }) {
   return pages.map((page) => (
-    <a key={page.slug} href={`/${page.slug}`}>
+    <Link key={page.slug} to={`/${page.slug}`}>
       {page.title()}
-    </a>
+    </Link>
   ));
 }
