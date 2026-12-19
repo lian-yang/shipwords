@@ -53,7 +53,7 @@ function FrutigerAeroYamsPage() {
           <a
             className="button primary"
             onClickCapture={trackGuideClick}
-            href="/?preset=frutiger-aero-yams#tool"
+            href="/?preset=frutiger-aero-yams&entry_point=frutiger_aero_yams#tool"
           >
             {m.pages_frutigerayams_generate_link()}
           </a>
@@ -71,7 +71,7 @@ function FrutigerAeroYamsPage() {
         <a
           className="button primary"
           onClickCapture={trackGuideClick}
-          href="/?preset=frutiger-aero-yams#tool"
+          href="/?preset=frutiger-aero-yams&entry_point=frutiger_aero_yams#tool"
         >
           {m.pages_frutigerayams_generate_link()}
         </a>
@@ -80,19 +80,28 @@ function FrutigerAeroYamsPage() {
       <ul>
         <li>
           {m.pages_frutigerayams_prompt_1()}{' '}
-          <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams#tool">
+          <a
+            onClickCapture={trackGuideClick}
+            href="/?preset=frutiger-aero-yams&entry_point=frutiger_aero_yams#tool"
+          >
             {m.pages_frutigerayams_prompt_use()}
           </a>
         </li>
         <li>
           {m.pages_frutigerayams_prompt_2()}{' '}
-          <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams-bubbles#tool">
+          <a
+            onClickCapture={trackGuideClick}
+            href="/?preset=frutiger-aero-yams-bubbles&entry_point=frutiger_aero_yams#tool"
+          >
             {m.pages_frutigerayams_prompt_use()}
           </a>
         </li>
         <li>
           {m.pages_frutigerayams_prompt_3()}{' '}
-          <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams-terrarium#tool">
+          <a
+            onClickCapture={trackGuideClick}
+            href="/?preset=frutiger-aero-yams-terrarium&entry_point=frutiger_aero_yams#tool"
+          >
             {m.pages_frutigerayams_prompt_use()}
           </a>
         </li>
@@ -113,7 +122,10 @@ function FrutigerAeroYamsPage() {
       </p>
       <p>
         {m.pages_frutigerayams_ready()}{' '}
-        <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams#tool">
+        <a
+          onClickCapture={trackGuideClick}
+          href="/?preset=frutiger-aero-yams&entry_point=frutiger_aero_yams#tool"
+        >
           {m.pages_frutigerayams_generate_link()}
         </a>
       </p>

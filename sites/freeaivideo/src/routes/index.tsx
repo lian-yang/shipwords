@@ -306,15 +306,13 @@ function ToolPage() {
     if (presetPrompt) {
       if (!url.searchParams.has('resume')) {
         requestedPrompt.current = presetPrompt;
-        const previous = document.referrer && new URL(document.referrer);
-        guideEntry.current = Boolean(
-          previous &&
-            previous.origin === url.origin &&
-            previous.pathname === '/frutiger-aero-yams' &&
-            preset &&
-            /^frutiger-aero-yams(-bubbles|-terrarium)?$/.test(preset),
-        );
+        guideEntry.current =
+          url.searchParams.get('entry_point') === 'frutiger_aero_yams' &&
+          preset !== null &&
+          /^frutiger-aero-yams(-bubbles|-terrarium)?$/.test(preset);
       }
+      if (url.searchParams.get('entry_point') === 'frutiger_aero_yams')
+        url.searchParams.delete('entry_point');
       url.searchParams.delete('preset');
       window.history.replaceState(window.history.state, '', url);
     }
