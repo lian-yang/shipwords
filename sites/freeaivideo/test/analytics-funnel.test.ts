@@ -13,6 +13,16 @@ function storage() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('funnel analytics privacy and payment confirmation', () => {
+  it('records a guide click with a fixed entry point and no prompt', () => {
+    const gtag = vi.fn();
+    vi.stubGlobal('window', { location: { pathname: '/frutiger-aero-yams' }, gtag });
+    track('guide_generate_cta', { source: 'frutiger_aero_yams', prompt: 'private' });
+    expect(gtag).toHaveBeenCalledWith('event', 'guide_generate_cta', {
+      site_key: 'freeaivideo',
+      entry_point: 'frutiger_aero_yams',
+    });
+  });
+
   it('only allows known dimensions and fixed values', () => {
     expect(
       analyticsProperties({

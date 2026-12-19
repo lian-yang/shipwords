@@ -208,6 +208,8 @@ function ToolPage() {
   const [confirmAnother, setConfirmAnother] = useState(false);
   const [restored, setRestored] = useState(false);
   const requestedTrial = useRef<GenerationMode | null>(null);
+  const guideEntry = useRef(false);
+  const guideJobs = useRef(new Set<string>());
   const requestedPrompt = useRef<string | null>(null);
   const freeMode = mode !== 'paid';
   const availableModels = freeMode ? models.filter((item) => item.guest) : models;
@@ -302,7 +304,17 @@ function ToolPage() {
     const preset = url.searchParams.get('preset');
     const presetPrompt = preset ? getPromptPreset(preset) : undefined;
     if (presetPrompt) {
-      if (!url.searchParams.has('resume')) requestedPrompt.current = presetPrompt;
+      if (!url.searchParams.has('resume')) {
+        requestedPrompt.current = presetPrompt;
+        const previous = document.referrer && new URL(document.referrer);
+        guideEntry.current = Boolean(
+          previous &&
+            previous.origin === url.origin &&
+            previous.pathname === '/frutiger-aero-yams' &&
+            preset &&
+            /^frutiger-aero-yams(-bubbles|-terrarium)?$/.test(preset),
+        );
+      }
       url.searchParams.delete('preset');
       window.history.replaceState(window.history.state, '', url);
     }
@@ -365,7 +377,10 @@ function ToolPage() {
         notifyCreditsChanged();
       if (before?.status !== 'queued' && before?.status !== 'submitted') continue;
       const seconds = job.finishedAt ? Math.round((job.finishedAt - job.createdAt) / 1000) : 0;
-      if (job.status === 'succeeded') track('result_ready', { seconds });
+      if (isActive(job)) continue;
+      const fromGuide = guideJobs.current.delete(job.id);
+      if (job.status === 'succeeded')
+        track('result_ready', fromGuide ? { seconds, source: 'frutiger_aero_yams' } : { seconds });
       else if (job.status === 'failed' || job.status === 'canceled')
         track('result_failed', { status: job.status });
     }
@@ -398,7 +413,14 @@ function ToolPage() {
     const job = await generate(input);
     notifyTrialsChanged();
     if (mode === 'paid') notifyCreditsChanged();
-    if (job) track('generate_started', { model: model.id, mode, another: rendering });
+    if (job) {
+      const props = { model: model.id, mode, another: rendering };
+      if (guideEntry.current) {
+        guideJobs.current.add(job.id);
+        guideEntry.current = false;
+        track('generate_started', { ...props, source: 'frutiger_aero_yams' });
+      } else track('generate_started', props);
+    }
   }
 
   async function onSubmit(event: FormEvent) {

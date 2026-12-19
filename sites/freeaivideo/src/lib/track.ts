@@ -8,6 +8,7 @@ type AnalyticsWindow = Window & {
 };
 
 const ALLOWED_EVENTS = new Set([
+  'guide_generate_cta',
   'generate_click',
   'generate_started',
   'generate_failed',
@@ -27,6 +28,7 @@ const ALLOWED_EVENTS = new Set([
 ]);
 const ALLOWED_VALUES: Record<string, ReadonlySet<string>> = {
   source: new Set([
+    'frutiger_aero_yams',
     'section',
     'dialog',
     'nav',

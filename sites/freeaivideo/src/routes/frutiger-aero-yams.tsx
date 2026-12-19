@@ -1,8 +1,13 @@
 import { pageHead } from '@shipwords/core/seo';
 import { createFileRoute } from '@tanstack/react-router';
+import { track } from '~/lib/track';
 import { m } from '~/paraglide/messages.js';
 import { EditorialHeader } from '~/site/editorial-header';
 import site from '../../site.config';
+
+function trackGuideClick() {
+  track('guide_generate_cta', { source: 'frutiger_aero_yams' });
+}
 
 // Trend explainer page: the catchphrase background is factual (Know Your Meme, Oct-Nov 2026);
 // prompts deliberately render the Frutiger Aero aesthetic on objects and scenes, not on
@@ -18,8 +23,14 @@ export const Route = createFileRoute('/frutiger-aero-yams')({
         {
           '@type': 'FAQPage',
           mainEntity: [
-            { question: m.pages_frutigerayams_question_meaning(), answer: m.pages_frutigerayams_answer_meaning() },
-            { question: m.pages_frutigerayams_question_origin(), answer: m.pages_frutigerayams_answer_origin() },
+            {
+              question: m.pages_frutigerayams_question_meaning(),
+              answer: m.pages_frutigerayams_answer_meaning(),
+            },
+            {
+              question: m.pages_frutigerayams_question_origin(),
+              answer: m.pages_frutigerayams_answer_origin(),
+            },
             { question: m.pages_frutigerayams_question_make(), answer: m.pages_frutigerayams_answer_make() },
             { question: m.pages_frutigerayams_question_free(), answer: m.pages_frutigerayams_answer_free() },
           ].map(({ question, answer }) => ({
@@ -39,7 +50,11 @@ function FrutigerAeroYamsPage() {
       <EditorialHeader title={m.pages_frutigerayams_title()}>
         <p className="lead">{m.pages_frutigerayams_intro()}</p>
         <p>
-          <a className="button primary" href="/?preset=frutiger-aero-yams#tool">
+          <a
+            className="button primary"
+            onClickCapture={trackGuideClick}
+            href="/?preset=frutiger-aero-yams#tool"
+          >
             {m.pages_frutigerayams_generate_link()}
           </a>
         </p>
@@ -53,7 +68,11 @@ function FrutigerAeroYamsPage() {
       <h2>{m.pages_frutigerayams_make_heading()}</h2>
       <p>{m.pages_frutigerayams_make_body()}</p>
       <p>
-        <a className="button primary" href="/?preset=frutiger-aero-yams#tool">
+        <a
+          className="button primary"
+          onClickCapture={trackGuideClick}
+          href="/?preset=frutiger-aero-yams#tool"
+        >
           {m.pages_frutigerayams_generate_link()}
         </a>
       </p>
@@ -61,15 +80,21 @@ function FrutigerAeroYamsPage() {
       <ul>
         <li>
           {m.pages_frutigerayams_prompt_1()}{' '}
-          <a href="/?preset=frutiger-aero-yams#tool">{m.pages_frutigerayams_prompt_use()}</a>
+          <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams#tool">
+            {m.pages_frutigerayams_prompt_use()}
+          </a>
         </li>
         <li>
           {m.pages_frutigerayams_prompt_2()}{' '}
-          <a href="/?preset=frutiger-aero-yams-bubbles#tool">{m.pages_frutigerayams_prompt_use()}</a>
+          <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams-bubbles#tool">
+            {m.pages_frutigerayams_prompt_use()}
+          </a>
         </li>
         <li>
           {m.pages_frutigerayams_prompt_3()}{' '}
-          <a href="/?preset=frutiger-aero-yams-terrarium#tool">{m.pages_frutigerayams_prompt_use()}</a>
+          <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams-terrarium#tool">
+            {m.pages_frutigerayams_prompt_use()}
+          </a>
         </li>
       </ul>
       <p>{m.pages_frutigerayams_prompt_note()}</p>
@@ -87,7 +112,10 @@ function FrutigerAeroYamsPage() {
         <strong>{m.pages_frutigerayams_question_free()}</strong> {m.pages_frutigerayams_answer_free()}
       </p>
       <p>
-        {m.pages_frutigerayams_ready()} <a href="/?preset=frutiger-aero-yams#tool">{m.pages_frutigerayams_generate_link()}</a>
+        {m.pages_frutigerayams_ready()}{' '}
+        <a onClickCapture={trackGuideClick} href="/?preset=frutiger-aero-yams#tool">
+          {m.pages_frutigerayams_generate_link()}
+        </a>
       </p>
       <h2>{m.pages_frutigerayams_more_heading()}</h2>
       <p>
