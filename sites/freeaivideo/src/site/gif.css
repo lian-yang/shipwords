@@ -1,0 +1,124 @@
+.gif-export {
+  margin-top: 14px;
+  color: var(--color-ink);
+}
+.gif-export summary {
+  cursor: pointer;
+  color: var(--color-accent);
+  font-weight: 600;
+  width: fit-content;
+}
+.gif-controls {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0;
+  text-align: left;
+  min-width: 0;
+}
+.gif-controls p,
+.gif-notes p,
+.gif-copy p {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+.gif-options {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gif-options label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.gif-options select {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  padding: 10px;
+}
+.gif-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.gif-controls .error {
+  color: var(--color-error);
+}
+.horizon-home .workspace.gif-workspace {
+  grid-template-areas: "title composer" "notes composer";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto 1fr;
+  padding-bottom: 32px;
+}
+.gif-copy {
+  grid-area: title;
+}
+.gif-notes {
+  grid-area: notes;
+}
+.gif-notes,
+.gif-copy {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.gif-copy h1 {
+  margin: 0;
+  font: 600 clamp(36px, 4vw, 64px) / 1.05 var(--horizon-sans);
+  letter-spacing: -0.045em;
+}
+.gif-notes h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin: 10px 0 0;
+}
+.gif-copy .link-button {
+  justify-self: start;
+}
+.gif-file {
+  border: 1px solid var(--color-line);
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  min-width: 0;
+}
+.gif-file p {
+  font-size: 14px;
+  margin: 6px 0 12px;
+}
+.gif-file input[type="file"] {
+  background: var(--color-wash);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  max-width: 100%;
+  font-size: 14px;
+}
+.gif-file input::file-selector-button {
+  color: var(--color-accent);
+  cursor: pointer;
+  margin-right: 12px;
+  font-weight: 600;
+}
+.gif-notes nav {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.gif-notes nav a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 860px) {
+  .horizon-home .workspace.gif-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "composer" "notes";
+    grid-template-rows: auto auto auto;
+  }
+}

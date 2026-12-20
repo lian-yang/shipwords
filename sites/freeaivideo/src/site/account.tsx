@@ -10,6 +10,7 @@ import { AgentKeys } from '~/site/agent-keys';
 import { useSharedCreditBalance } from '~/site/credit-balance';
 import { openPricing, productName } from '~/site/pricing';
 import site from '../../site.config';
+import { GifExport } from './gif-export';
 import './account.css';
 
 // Account is a dialog like pricing: it only holds credits, my creations, orders and sign out, not worth leaving the page for.
@@ -98,12 +99,13 @@ function MyResults() {
               {date(job.createdAt)} ·{' '}
               {job.outputs.length > 0
                 ? job.outputs.map((output, i) => (
-                    <span key={output.url}>
+                    <div key={output.url}>
                       {i > 0 && ' · '}
                       <a href={output.url} target="_blank" rel="noopener">
                         {m.common_results_open()}
                       </a>
-                    </span>
+                      {output.mediaType.startsWith('video/') && <GifExport source={output.url} />}
+                    </div>
                   ))
                 : resultStatus(job)}
             </li>

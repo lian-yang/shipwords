@@ -2,6 +2,7 @@ import { useCheckout } from '@shipwords/core/react/account';
 import type { Product } from '@shipwords/core/site';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { gifPaths } from '~/gif-pages';
 import { authClient } from '~/lib/auth';
 import { track } from '~/lib/track';
 import { m } from '~/paraglide/messages.js';
@@ -157,7 +158,8 @@ export function Plans({
     // After paying, return to the generator; its input is restored from sessionStorage (routes/index.tsx).
     const start = () => {
       track('checkout_start', { product: productId, source });
-      void checkout(productId, RESUME_PATH);
+      const gif = gifPaths.find((path) => path === window.location.pathname);
+      void checkout(productId, gif ? `${gif}?resume=1#tool` : RESUME_PATH);
     };
     if (session.data) start();
     else openSignIn(start, 'checkout');

@@ -1,4 +1,3 @@
-import { ApiError } from '@shipwords/core/react/account';
 import { pageHead } from '@shipwords/core/seo';
 import { creditsFor, sanitizeParameters } from '@shipwords/jobs/models';
 import { type PublicJob, UPLOAD_ACCEPT, uploadReference, useGeneration } from '@shipwords/jobs/react';
@@ -13,6 +12,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { type ComponentProps, type FormEvent, useEffect, useRef, useState } from 'react';
+import type { GifSlug } from '~/gif-pages';
 import { authClient } from '~/lib/auth';
 import { track } from '~/lib/track';
 import { notifyTrialsChanged, signupTrialDescription, useTrials } from '~/lib/trials';
@@ -22,7 +22,9 @@ import { getLocale } from '~/paraglide/runtime.js';
 import { useSharedCreditBalance } from '~/site/credit-balance';
 import { CreditSummary, creditShortfall } from '~/site/credit-summary';
 import { getFaqs } from '~/site/faq';
+import { GifIntro, gifPrompt } from '~/site/gif-page';
 import { HorizonScene } from '~/site/horizon-scene';
+import { generationErrorText, isActive, JobCard, uploadErrorText } from '~/site/job-feedback';
 import { SUPPORT_EMAIL } from '~/site/legal';
 import { Plans, PricingLink, setPricingSelection } from '~/site/pricing';
 import { getPromptPreset } from '~/site/prompt-presets';
@@ -112,21 +114,21 @@ type ToolState = {
   duration?: number;
 };
 
-function saveState(state: ToolState) {
+function saveState(key: string, state: ToolState) {
   try {
-    sessionStorage.setItem(STATE_KEY, JSON.stringify(state));
+    sessionStorage.setItem(key, JSON.stringify(state));
   } catch {}
 }
 
-function loadState(): ToolState | null {
+function loadState(key: string): ToolState | null {
   try {
-    return JSON.parse(sessionStorage.getItem(STATE_KEY) ?? 'null') as ToolState | null;
+    return JSON.parse(sessionStorage.getItem(key) ?? 'null') as ToolState | null;
   } catch {
     return null;
   }
 }
 
-const isActive = (job: PublicJob) => job.status === 'queued' || job.status === 'submitted';
+export { JobCard };
 
 // Real clips rendered by this site (prod jobs, 2026-11-01): the videos stand as proof,
 // the captions are the exact prompts they got. No staged or third-party footage.
@@ -186,7 +188,8 @@ function Select(props: ComponentProps<'select'>) {
   );
 }
 
-function ToolPage() {
+export function ToolPage({ gif }: { gif?: GifSlug }) {
+  const draftKey = gif ? `${STATE_KEY}:${gif}` : STATE_KEY;
   const config = root.useLoaderData();
   const session = authClient(config.googleClientId).useSession();
   const balance = useSharedCreditBalance();
@@ -197,7 +200,7 @@ function ToolPage() {
     turnstileSiteKey: mode === 'paid' ? null : config.turnstileSiteKey,
   });
   const [modelId, setModelId] = useState<string>(defaultTrialModel.id);
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState(() => (gif ? gifPrompt(gif) : ''));
   const [aspectRatio, setAspectRatio] = useState(String(defaultTrialModel.defaults.aspect_ratio ?? '16:9'));
   const [resolution, setResolution] = useState(VIDEO_OPTIONS[defaultTrialModel.id]!.default.resolution);
   const [duration, setDuration] = useState(VIDEO_OPTIONS[defaultTrialModel.id]!.default.duration);
@@ -281,7 +284,7 @@ function ToolPage() {
   }, [freeMode, mode, trials.loading, trials.failed, trials.data, unavailable]);
 
   useEffect(() => {
-    const saved = loadState();
+    const saved = loadState(draftKey);
     const url = new URL(window.location.href);
     // An explicit registration trial takes priority over a saved paid mode. Keep
     // the request across repeated development effects after the URL is cleaned.
@@ -329,14 +332,14 @@ function ToolPage() {
       url.searchParams.delete('resume');
       window.history.replaceState(window.history.state, '', url);
     }
-  }, []);
+  }, [draftKey]);
 
   useEffect(() => {
     // Wait for the restored state to render before saving. Saving initial defaults during
     // mount can overwrite a draft before a repeated development effect reads it again.
     if (restored)
-      saveState({ modelId: model.id, prompt, aspectRatio, references, mode, resolution, duration });
-  }, [restored, model.id, prompt, aspectRatio, references, mode, resolution, duration]);
+      saveState(draftKey, { modelId: model.id, prompt, aspectRatio, references, mode, resolution, duration });
+  }, [draftKey, restored, model.id, prompt, aspectRatio, references, mode, resolution, duration]);
 
   useEffect(() => {
     if (!rendering) setConfirmAnother(false);
@@ -468,26 +471,31 @@ function ToolPage() {
     <div className="horizon-home">
       <ReturnNotice jobs={jobs} />
       <section className="tool" id="tool">
-        <div className="workspace">
-          <div className="tool-heading">
-            <h1>
-              {m.home_horizon_title()}
-              <em>{m.home_horizon_title_accent()}</em>
-              <span className="horizon-signup-label">{m.home_horizon_signup()}</span>
-            </h1>
-            <p className="lead">{m.home_lead({ count: trialModels.length })}</p>
-            {/* First-screen pointer to the photo workflow; the lead above stays the general description. */}
-            <p className="tool-photo-entry">
-              <span>{m.home_photo_entry_prefix()}</span>
-              <a href="/?preset=image-to-video#tool">{m.home_photo_entry_try()}</a>
-              {/* The separator stays with the guide link, so a wrapped line never ends on a bare dot. */}
-              <span className="tool-photo-entry-tail">
-                <span aria-hidden="true">{m.home_photo_entry_sep()}</span>{' '}
-                <a href="/image-to-video-ai">{m.home_photo_entry_guide()}</a>
-              </span>
-            </p>
-          </div>
-          <SceneStage onApply={() => applyPrompt(m.home_horizon_prompt())} />
+        <div className={gif ? 'workspace gif-workspace' : 'workspace'}>
+          {gif ? (
+            <GifIntro slug={gif} apply={applyPrompt} />
+          ) : (
+            <>
+              <div className="tool-heading">
+                <h1>
+                  {m.home_horizon_title()}
+                  <em>{m.home_horizon_title_accent()}</em>
+                  <span className="horizon-signup-label">{m.home_horizon_signup()}</span>
+                </h1>
+                <p className="lead">{m.home_lead({ count: trialModels.length })}</p>
+                <p className="tool-photo-entry">
+                  <span>{m.home_photo_entry_prefix()}</span>
+                  <a href="/?preset=image-to-video#tool">{m.home_photo_entry_try()}</a>
+                  {/* The separator stays with the guide link, so a wrapped line never ends on a bare dot. */}
+                  <span className="tool-photo-entry-tail">
+                    <span aria-hidden="true">{m.home_photo_entry_sep()}</span>{' '}
+                    <a href="/image-to-video-ai">{m.home_photo_entry_guide()}</a>
+                  </span>
+                </p>
+              </div>
+              <SceneStage onApply={() => applyPrompt(m.home_horizon_prompt())} />
+            </>
+          )}
           <form id="composer" onSubmit={onSubmit} className="tool-form" aria-busy={!restored || submitting}>
             <div className="composer-heading">
               <label htmlFor="prompt">{m.home_composer_label()}</label>
@@ -814,6 +822,20 @@ function ToolPage() {
         </div>
       </section>
 
+      {!gif && <HomeSections applyPrompt={applyPrompt} selectedCost={mode === 'paid' ? cost : null} />}
+    </div>
+  );
+}
+
+function HomeSections({
+  applyPrompt,
+  selectedCost,
+}: {
+  applyPrompt: (prompt: string) => void;
+  selectedCost: number | null;
+}) {
+  return (
+    <>
       <section className="content examples-section" id="cases">
         <div className="section-heading">
           <div>
@@ -951,7 +973,7 @@ function ToolPage() {
           </a>
         </div>
         <div className="pricing-content">
-          <Plans selectedCost={mode === 'paid' ? cost : null} />
+          <Plans selectedCost={selectedCost} />
         </div>
       </section>
 
@@ -978,7 +1000,7 @@ function ToolPage() {
           ))}
         </div>
       </section>
-    </div>
+    </>
   );
 }
 
@@ -1066,57 +1088,6 @@ function ReturnNotice({ jobs }: { jobs: PublicJob[] }) {
   );
 }
 
-function uploadErrorText(error: unknown): string {
-  const code = error instanceof ApiError ? error.code : undefined;
-  switch (code) {
-    case 'unsupported_type':
-      return m.home_error_upload_format();
-    case 'upload_limit':
-      return m.home_error_upload_limit();
-    case 'too_large':
-      return m.home_error_upload_large();
-    case 'invalid_image':
-      return m.home_error_upload_invalid();
-    case 'image_too_small':
-      return m.home_error_upload_small();
-    default:
-      return m.home_tool_upload_failed();
-  }
-}
-
-function generationErrorText(code: string | undefined): string {
-  switch (code) {
-    case 'invalid_prompt':
-      return m.home_error_prompt();
-    case 'invalid_references':
-      return m.home_error_references();
-    case 'unknown_model':
-      return m.home_error_model();
-    case 'dispatch_failed':
-      return m.home_error_dispatch();
-    case 'job_not_found':
-      return m.home_error_job_missing();
-    case 'trial_quota_exhausted':
-      return m.home_tool_daily_unavailable();
-    case 'trial_verification_failed':
-      return m.home_error_trial_verification();
-    case 'trial_unavailable':
-      return m.home_tool_verification_unavailable();
-    case 'signup_trial_used':
-      return m.home_error_signup_used();
-    case 'signup_trial_expired':
-      return m.home_error_signup_expired();
-    case 'signup_trial_unavailable':
-      return m.home_error_signup_unavailable();
-    case 'signup_trial_limit':
-      return m.home_error_signup_limit();
-    case 'invalid_generation_mode':
-      return m.home_error_mode();
-    default:
-      return m.home_error_generation();
-  }
-}
-
 function GenerationError({ code, cost }: { code: string | undefined; cost: number }) {
   if (code === 'login_required') {
     return (
@@ -1142,65 +1113,5 @@ function GenerationError({ code, cost }: { code: string | undefined; cost: numbe
     <p className="error" role="alert">
       {generationErrorText(code)}
     </p>
-  );
-}
-
-export function JobCard({ job, email, onCancel }: { job: PublicJob; email?: string; onCancel: () => void }) {
-  const active = isActive(job);
-  return (
-    <article className="job">
-      {job.outputs.map((output) =>
-        output.mediaType.startsWith('video/') ? (
-          // biome-ignore lint/a11y/useMediaCaption: generated videos have no caption track.
-          <video key={output.url} src={output.url} controls playsInline />
-        ) : (
-          <img key={output.url} src={output.url} alt={job.prompt} loading="lazy" />
-        ),
-      )}
-      {job.outputs.map((output) => (
-        <a key={output.url} className="button" href={output.url} download data-rybbit-event="result_download">
-          {m.home_job_download()}
-        </a>
-      ))}
-      {active && (
-        <div className="job-pending">
-          <p>{m.home_job_generating()}</p>
-          {/* Only signed-in users get the completion email (the notify step in packages/jobs). */}
-          {email && <p className="muted">{m.home_job_email()}</p>}
-        </div>
-      )}
-      {job.status === 'failed' && (
-        <>
-          <p className="error">
-            {job.costCredits === 0
-              ? m.home_job_failed_free()
-              : job.settlement === 'refunded'
-                ? m.home_job_failed()
-                : job.settlement === 'charged'
-                  ? m.home_job_failed_charged({ jobId: job.id })
-                  : m.home_job_failed_pending({ jobId: job.id })}
-          </p>
-          <p className="muted small">{m.home_reference_content_failed()}</p>
-        </>
-      )}
-      {job.status === 'canceled' && (
-        <p className="muted">
-          {job.costCredits === 0
-            ? m.home_job_canceled_free()
-            : job.settlement === 'refunded'
-              ? m.home_job_canceled_refunded()
-              : job.settlement === 'charged'
-                ? m.home_job_canceled_charged({ jobId: job.id })
-                : m.home_job_canceled_pending({ jobId: job.id })}
-        </p>
-      )}
-      <p className="job-prompt">{job.prompt}</p>
-      {/* Only before the upstream has it: a running render bills anyway, so the engine refuses to cancel and refund it. */}
-      {job.status === 'queued' && (
-        <button type="button" onClick={onCancel}>
-          {m.home_job_cancel()}
-        </button>
-      )}
-    </article>
   );
 }

@@ -1,10 +1,12 @@
 import { sitemapXml } from '@shipwords/core/seo';
 import { createFileRoute } from '@tanstack/react-router';
+import { gifPaths } from '~/gif-pages';
 import site from '../../site.config';
 
 // Register new indexable pages here.
 export const PAGES = [
   '/',
+  ...gifPaths,
   '/seedance-2-5-free',
   '/no-watermark',
   '/models',

@@ -576,6 +576,9 @@ function HeaderLinks({ onNavigate }: { onNavigate?: () => void }) {
       <Link to="/" activeOptions={{ exact: true }} onClick={onNavigate}>
         {m.common_nav_create()}
       </Link>
+      <Link to="/ai-gif-generator" onClick={onNavigate}>
+        GIF
+      </Link>
       <Link to="/image-to-video-ai" onClick={onNavigate}>
         {m.common_nav_photo()}
       </Link>
