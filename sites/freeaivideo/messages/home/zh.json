@@ -219,5 +219,21 @@
   "gif_dance_title": "AI 跳舞 GIF",
   "gif_dance_intro": "用一张全身照制作跳舞动图。试试抖肩或左右踏步，最后回到原位。在舞者手脚周围留出空间。",
   "gif_dance_prompt": "主体轻轻抖肩，向左踏步后回到中间，再向右重复并回到原位。全身保持在画面内，镜头固定。",
-  "gif_dance_tip": "GIF 没有音轨。选择节奏清晰的动作，快速舞步可试每秒 15 帧。想保留声音，请下载原视频。"
+  "gif_dance_tip": "GIF 没有音轨。选择节奏清晰的动作，快速舞步可试每秒 15 帧。想保留声音，请下载原视频。",
+  "gif_general_seo": "AI GIF 生成器 – 用照片和视频制作 GIF",
+  "gif_kiss_seo": "AI 接吻 GIF 生成器 – 让双人合照动起来",
+  "gif_dance_seo": "AI 跳舞 GIF 生成器 – 让照片跳起舞来",
+  "gif_general_alt": "绿叶旁放在石台上的琥珀色滴管瓶",
+  "gif_kiss_alt": "夕阳下相向而立的两位成年人",
+  "gif_dance_alt": "戴着蓝绿色方巾、面向镜头的柯基犬",
+  "gif_general_effect": "镜头缓缓推近，阳光扫过石台。瓶子始终居中，琥珀色玻璃透出金光。",
+  "gif_kiss_effect": "两人靠近、短暂亲吻，再退回原位。我们将多张 AI 图片合成视频，再用本站的浏览器工具导出 GIF。",
+  "gif_dance_effect": "柯基跟着节奏上下起伏，抬爪、摇尾。爪子周围留出的空间让每一步都清晰可见。",
+  "gif_photo": "输入照片",
+  "gif_first": "视频首帧",
+  "gif_source": "源视频",
+  "gif_pause": "暂停 GIF",
+  "gif_play": "播放 GIF",
+  "gif_local_offer": "浏览器本地视频转 GIF 免费",
+  "gif_offer_detail": "已有视频可免费转换。AI 视频生成需要试用额度或积分。"
 }

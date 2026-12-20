@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { gifSlugs } from '../src/gif-pages';
 import { PAGES } from '../src/routes/sitemap[.]xml';
-import { GifIntro, gifPrompt } from '../src/site/gif-page';
+import { GifIntro, gifHead, gifPrompt } from '../src/site/gif-page';
 import { JobCard } from '../src/site/job-feedback';
 
 it('keeps original downloads and offers one GIF export per video only', () => {
@@ -40,4 +40,19 @@ it('lists each GIF tool with its own prompt, local file picker and links to both
     expect(html).toContain('accept="video/*"');
     for (const other of gifSlugs.filter((id) => id !== slug)) expect(html).toContain(`href="/${other}"`);
   }
+});
+
+it('describes each visible GIF in the tool metadata and limits the free offer to conversion', () => {
+  const samples = new Set<string>();
+  for (const slug of gifSlugs) {
+    const head = gifHead(slug);
+    const app = JSON.parse(head.scripts[0].children);
+    const html = renderToStaticMarkup(createElement(GifIntro, { slug, apply: () => {} }));
+    const path = new URL(app.image.contentUrl).pathname;
+    samples.add(path);
+    expect(html).toContain(`src="${path}"`);
+    expect(html).toContain(app.image.caption);
+    expect(app.offers).toMatchObject({ price: 0, name: 'Free video to GIF conversion in your browser' });
+  }
+  expect(samples.size).toBe(3);
 });

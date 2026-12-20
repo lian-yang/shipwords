@@ -110,6 +110,7 @@
   gap: 20px;
   flex-wrap: wrap;
 }
+.gif-actions a,
 .gif-notes nav a {
   color: var(--color-accent);
   text-decoration: underline;
@@ -121,4 +122,39 @@
     grid-template-areas: "title" "composer" "notes";
     grid-template-rows: auto auto auto;
   }
+}
+.gif-example {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gif-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.gif-pair img {
+  display: block;
+  margin-top: 7px;
+  width: 100%;
+  height: clamp(156px, 42vw, 224px);
+  object-fit: contain;
+  border-radius: 9px;
+  background: var(--color-wash);
+}
+.gif-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--color-accent);
 }

@@ -47,11 +47,10 @@ export async function convertGif(
     // GIF delays use centiseconds. Round cumulative times to avoid drifting at 12/15 fps.
     const tick = (i: number) => Math.round((i * duration * 100) / count);
     for (let i = 0; i < count; i++) {
-      if (i) {
-        const seek = waitFor('seeked');
-        video.currentTime = (i * duration) / count;
-        await seek;
-      }
+      // Chrome can draw a black frame after loadeddata. Seek even for frame zero.
+      const seek = waitFor('seeked');
+      video.currentTime = (i * duration) / count;
+      await seek;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const result = await new Promise<Blob | null>((resolve, reject) => {

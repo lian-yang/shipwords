@@ -48,3 +48,5 @@ In the existing examples section, show actual image inputs beside their generate
 
 ## GIF export
 Keep the original download visible. Expand GIF controls inline, with one local, silent looping preview and the measured file size beside the save action. GIF pages pair a focused prompt and photo instructions with the existing composer, with dark indigo surfaces and lavender controls. Keep the local video converter separate from credit-consuming generation.
+
+Pair each reference photo or labeled first frame with the exported GIF at the same height. Show a still for reduced motion and keep playback and sample downloads within reach.

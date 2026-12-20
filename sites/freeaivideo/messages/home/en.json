@@ -219,5 +219,21 @@
   "gif_dance_title": "AI Dance GIF",
   "gif_dance_intro": "Turn one full-body photo into a dancing GIF. Try a shoulder bounce or a side step that ends where it started. Leave space around the dancer’s hands and feet.",
   "gif_dance_prompt": "The subject gently bounces both shoulders, steps to the left and back to center, then repeats to the right and returns to the starting pose. Keep the whole body in frame and the camera still.",
-  "gif_dance_tip": "A GIF has no soundtrack. Pick a move with a clear visual beat and try 15 fps for fast steps. Save the original video if you want to keep its audio."
+  "gif_dance_tip": "A GIF has no soundtrack. Pick a move with a clear visual beat and try 15 fps for fast steps. Save the original video if you want to keep its audio.",
+  "gif_general_seo": "AI GIF Generator – Turn Photos & Videos into GIFs",
+  "gif_kiss_seo": "AI Kissing GIF Generator – Animate a Couple Photo",
+  "gif_dance_seo": "AI Dance GIF Generator – Make Any Photo Dance",
+  "gif_general_alt": "Amber dropper bottle on a stone beside a green leaf",
+  "gif_kiss_alt": "Two adults facing each other in warm sunlight",
+  "gif_dance_alt": "Corgi wearing a teal bandana, facing the camera",
+  "gif_general_effect": "Sunlight moves across the stone as the camera pushes in. The bottle stays centered and the amber glass glows gold.",
+  "gif_kiss_effect": "The couple lean in, share a brief kiss and ease back. We assembled the video from a sequence of AI images, then exported the GIF in this browser tool.",
+  "gif_dance_effect": "The corgi bobs to the beat, lifting its paws and wagging its tail. Space around the paws keeps each step in view.",
+  "gif_photo": "Input photo",
+  "gif_first": "First frame",
+  "gif_source": "Source video",
+  "gif_pause": "Pause GIF",
+  "gif_play": "Play GIF",
+  "gif_local_offer": "Free video to GIF conversion in your browser",
+  "gif_offer_detail": "Convert an existing video for free. AI video generation uses an available trial or credits."
 }
