@@ -58,3 +58,9 @@ It starts `stripe listen` with the test key from `.dev.vars`, forwards events to
 - After `git worktree add`, run `pnpm install && pnpm setup:worktree` inside it.
 - Tools that copy ignored files into new worktrees (for example Claude Code's `.worktreeinclude`) can bring `.dev.vars` along; still run `pnpm setup:worktree` to fix the ports.
 - Each worktree has its own local database in `.wrangler/state`; run `pnpm db:migrate:local` in a new worktree.
+
+## Checking CI on main
+
+CI runs on pushes to `main` and pull requests targeting `main`. Check the exact pushed commit with `gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)"`.
+
+If no run appears, check that Actions and the CI workflow are enabled in the target repository. To run the same checks manually on the latest remote main, use `gh workflow run ci.yml --ref main`. Verify the run's commit and event before relying on the result. A manual run does not confirm that push events are working.
