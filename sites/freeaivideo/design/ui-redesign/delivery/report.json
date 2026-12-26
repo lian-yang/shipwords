@@ -61,9 +61,7 @@
             "size": 0,
             "opacity": 0.4,
             "loop": false,
-            "sources": [
-              "css:scene-in"
-            ]
+            "sources": ["css:scene-in"]
           }
         ]
       },
@@ -88,9 +86,7 @@
             "size": 0,
             "opacity": 0,
             "loop": false,
-            "sources": [
-              "transition:background-color"
-            ]
+            "sources": ["transition:background-color"]
           },
           {
             "el": "button.primary.generate-button",
@@ -98,9 +94,7 @@
             "size": 0,
             "opacity": 0,
             "loop": false,
-            "sources": [
-              "transition:background-color"
-            ]
+            "sources": ["transition:background-color"]
           }
         ],
         "layers": 2

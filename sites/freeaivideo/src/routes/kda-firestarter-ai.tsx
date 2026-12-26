@@ -55,11 +55,21 @@ function MemePage() {
       </ul>
       <p>{m.pages_kda_prompt_note()}</p>
       <h2>{m.pages_kda_questions_heading()}</h2>
-      <p><strong>{m.pages_kda_question_meaning()}</strong> {m.pages_kda_answer_meaning()}</p>
-      <p><strong>{m.pages_kda_question_photo()}</strong> {m.pages_kda_answer_photo()}</p>
-      <p><strong>{m.pages_kda_question_exact()}</strong> {m.pages_kda_answer_exact()}</p>
-      <p><strong>{m.pages_kda_question_free()}</strong> {m.pages_kda_answer_free()}</p>
-      <p>{m.pages_kda_ready()} <a href="/?preset=kda-firestarter#tool">{m.pages_kda_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_kda_question_meaning()}</strong> {m.pages_kda_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_kda_question_photo()}</strong> {m.pages_kda_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_kda_question_exact()}</strong> {m.pages_kda_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_kda_question_free()}</strong> {m.pages_kda_answer_free()}
+      </p>
+      <p>
+        {m.pages_kda_ready()} <a href="/?preset=kda-firestarter#tool">{m.pages_kda_open_generator()}</a>
+      </p>
     </section>
   );
 }

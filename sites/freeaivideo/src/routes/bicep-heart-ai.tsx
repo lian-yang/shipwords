@@ -55,11 +55,21 @@ function BicepPage() {
       </ul>
       <p>{m.pages_bicep_prompt_note()}</p>
       <h2>{m.pages_bicep_questions_heading()}</h2>
-      <p><strong>{m.pages_bicep_question_meaning()}</strong> {m.pages_bicep_answer_meaning()}</p>
-      <p><strong>{m.pages_bicep_question_photo()}</strong> {m.pages_bicep_answer_photo()}</p>
-      <p><strong>{m.pages_bicep_question_exact()}</strong> {m.pages_bicep_answer_exact()}</p>
-      <p><strong>{m.pages_bicep_question_free()}</strong> {m.pages_bicep_answer_free()}</p>
-      <p>{m.pages_bicep_ready()} <a href="/?preset=bicep-heart#tool">{m.pages_bicep_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_bicep_question_meaning()}</strong> {m.pages_bicep_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_bicep_question_photo()}</strong> {m.pages_bicep_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_bicep_question_exact()}</strong> {m.pages_bicep_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_bicep_question_free()}</strong> {m.pages_bicep_answer_free()}
+      </p>
+      <p>
+        {m.pages_bicep_ready()} <a href="/?preset=bicep-heart#tool">{m.pages_bicep_open_generator()}</a>
+      </p>
     </section>
   );
 }

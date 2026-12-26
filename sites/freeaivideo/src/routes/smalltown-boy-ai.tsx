@@ -55,11 +55,22 @@ function MemePage() {
       </ul>
       <p>{m.pages_smalltown_prompt_note()}</p>
       <h2>{m.pages_smalltown_questions_heading()}</h2>
-      <p><strong>{m.pages_smalltown_question_meaning()}</strong> {m.pages_smalltown_answer_meaning()}</p>
-      <p><strong>{m.pages_smalltown_question_photo()}</strong> {m.pages_smalltown_answer_photo()}</p>
-      <p><strong>{m.pages_smalltown_question_exact()}</strong> {m.pages_smalltown_answer_exact()}</p>
-      <p><strong>{m.pages_smalltown_question_free()}</strong> {m.pages_smalltown_answer_free()}</p>
-      <p>{m.pages_smalltown_ready()} <a href="/?preset=smalltown-boy#tool">{m.pages_smalltown_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_smalltown_question_meaning()}</strong> {m.pages_smalltown_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_smalltown_question_photo()}</strong> {m.pages_smalltown_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_smalltown_question_exact()}</strong> {m.pages_smalltown_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_smalltown_question_free()}</strong> {m.pages_smalltown_answer_free()}
+      </p>
+      <p>
+        {m.pages_smalltown_ready()}{' '}
+        <a href="/?preset=smalltown-boy#tool">{m.pages_smalltown_open_generator()}</a>
+      </p>
     </section>
   );
 }

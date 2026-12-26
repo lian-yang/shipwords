@@ -9,6 +9,7 @@ import { dayWindow } from '@shipwords/core/quota/counters';
 import { ensureGuestId } from '@shipwords/core/quota/guest';
 import type { Core } from '@shipwords/core/server';
 import { loadJob, markFailed, markSubmitted } from '@shipwords/jobs/lifecycle';
+import { creditsFor, sanitizeParameters } from '@shipwords/jobs/models';
 import { partsOf } from '@shipwords/jobs/runner';
 import { buildYirRequest, YirAdapter } from '@shipwords/jobs/yir';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,12 +17,10 @@ import site from '../site.config';
 import { createSiteJob } from '../src/create-job.server';
 import { GenerationWorkflow } from '../src/generation-workflow.server';
 import models, { guestModels } from '../src/models.server';
-import { paidMaxCost, trialMaxCost } from '../src/video-pricing.server';
-import { VIDEO_UPSTREAMS } from '../src/video-pricing.server';
-import { VIDEO_OPTIONS } from '../src/video-options';
-import { creditsFor, sanitizeParameters } from '@shipwords/jobs/models';
 import type { TrialStatus } from '../src/trial-types';
 import { claimSignupTrial, getTrialStatus, SIGNUP_TRIAL_START } from '../src/trials.server';
+import { VIDEO_OPTIONS } from '../src/video-options';
+import { paidMaxCost, trialMaxCost, VIDEO_UPSTREAMS } from '../src/video-pricing.server';
 
 const db = createDb(env.DB);
 const BASE = 'https://www.freeaivideo.app';
@@ -288,19 +287,31 @@ describe('verified signup trial entitlement', () => {
     { modelId: 'minimax-h3-v2', ratio: 'adaptive', mode: 'paid' },
     { modelId: 'grok-imagine-video-v2', ratio: 'auto', mode: 'daily-trial' },
     { modelId: 'minimax-h3-v2', ratio: 'adaptive', mode: 'daily-trial' },
-  ])('only accepts image-specific $ratio with a reference for $modelId $mode', async ({ modelId, ratio, mode }) => {
-    const user = await newUser({ credits: 1000 });
-    const { core } = fakeCore(user);
-    const noImage = await createSiteJob(core, generationRequest(mode, {
-      modelId, parameters: { aspect_ratio: ratio },
-    }));
-    expect(noImage.status).toBe(400);
-    const withImage = await createSiteJob(core, generationRequest(mode, {
-      modelId, parameters: { aspect_ratio: ratio }, references: ['/files/uploads/reference.jpg'],
-    }));
-    const job = await storedJob(withImage);
-    expect(JSON.parse(job.inputJson).parameters.aspect_ratio).toBe(ratio);
-  });
+  ])(
+    'only accepts image-specific $ratio with a reference for $modelId $mode',
+    async ({ modelId, ratio, mode }) => {
+      const user = await newUser({ credits: 1000 });
+      const { core } = fakeCore(user);
+      const noImage = await createSiteJob(
+        core,
+        generationRequest(mode, {
+          modelId,
+          parameters: { aspect_ratio: ratio },
+        }),
+      );
+      expect(noImage.status).toBe(400);
+      const withImage = await createSiteJob(
+        core,
+        generationRequest(mode, {
+          modelId,
+          parameters: { aspect_ratio: ratio },
+          references: ['/files/uploads/reference.jpg'],
+        }),
+      );
+      const job = await storedJob(withImage);
+      expect(JSON.parse(job.inputJson).parameters.aspect_ratio).toBe(ratio);
+    },
+  );
 
   it('does not issue signup credits through the old auth hook under the new site configuration', async () => {
     expect(site.signup.bonusCredits).toBe(0);
@@ -360,16 +371,22 @@ describe('signup trial redemption and paid generation', () => {
     },
   );
   it.each(guestModels.filter((model) => model.guest && model.id.endsWith('-v2')))(
-    'locks the $id trial to its server-owned specification and cap', async (model) => {
+    'locks the $id trial to its server-owned specification and cap',
+    async (model) => {
       const user = await newUser();
       const { core } = fakeCore(user);
       const spec = VIDEO_OPTIONS[model.id]!;
       const upstream = VIDEO_UPSTREAMS[model.id]!;
-      const job = await storedJob(await createSiteJob(core, generationRequest('daily-trial', {
-        modelId: model.id,
-        parameters: { duration: 999, resolution: '4k', aspect_ratio: spec.aspectRatios[0] },
-        ...(upstream.requiresReference ? { references: ['/files/uploads/reference.jpg'] } : {}),
-      })));
+      const job = await storedJob(
+        await createSiteJob(
+          core,
+          generationRequest('daily-trial', {
+            modelId: model.id,
+            parameters: { duration: 999, resolution: '4k', aspect_ratio: spec.aspectRatios[0] },
+            ...(upstream.requiresReference ? { references: ['/files/uploads/reference.jpg'] } : {}),
+          }),
+        ),
+      );
       const parameters = JSON.parse(job.inputJson).parameters;
       expect(parameters).toMatchObject(spec.trial);
       if (upstream.generateAudio === undefined) expect(parameters).not.toHaveProperty('generate_audio');
@@ -688,15 +705,18 @@ describe('device daily trial shared across sign-in', () => {
       expect(response.status).toBe(201);
     }
     // A device with no trial of its own still has the shared budget as its remaining allowance.
-    const before = (await (await getTrialStatus(newcomer.core, trialRequest('GET', { ip: '192.0.2.1' }))).json()) as TrialStatus;
+    const before = (await (
+      await getTrialStatus(newcomer.core, trialRequest('GET', { ip: '192.0.2.1' }))
+    ).json()) as TrialStatus;
     expect(before.daily).toMatchObject({ available: true, remaining: 1, reason: null });
     expect(
-      (
-        await createSiteJob(fakeCore().core, generationRequest('daily-trial', { ip: `198.51.0.${limit}` }))
-      ).status,
+      (await createSiteJob(fakeCore().core, generationRequest('daily-trial', { ip: `198.51.0.${limit}` })))
+        .status,
     ).toBe(201);
 
-    const after = (await (await getTrialStatus(newcomer.core, trialRequest('GET', { ip: '192.0.2.1' }))).json()) as TrialStatus;
+    const after = (await (
+      await getTrialStatus(newcomer.core, trialRequest('GET', { ip: '192.0.2.1' }))
+    ).json()) as TrialStatus;
     expect(after.daily).toMatchObject({ available: false, remaining: 0, reason: 'quota' });
     const denied = await createSiteJob(newcomer.core, generationRequest('daily-trial', { ip: '192.0.2.1' }));
     expect(await responseCode(denied)).toBe('trial_quota_exhausted');
@@ -716,7 +736,10 @@ describe('device daily trial shared across sign-in', () => {
     const voucher = await storedJob(await createSiteJob(core, generationRequest('signup-trial')));
     expect(voucher).toMatchObject({ userId: user.id, costCredits: 0 });
     await storedJob(
-      await createSiteJob(core, generationRequest('paid', { parameters: { duration: 4, resolution: '480p' } })),
+      await createSiteJob(
+        core,
+        generationRequest('paid', { parameters: { duration: 4, resolution: '480p' } }),
+      ),
     );
     expect(await quotaCount('guest:site', dayWindow())).toBe(site.guest.dailySiteBudget);
     expect(dispatch).toHaveBeenCalledTimes(2);

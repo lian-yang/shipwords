@@ -6,14 +6,14 @@ Base URL: `https://www.freeaivideo.app`. Send `Authorization: Bearer YOUR_API_KE
 
 ## HTTP API
 
-| Method and path | Purpose |
-| --- | --- |
-| `GET /api/agent/models` | List models, settings, and the credit cost for each available resolution and duration. |
-| `GET /api/agent/balance` | Read the account credit balance. |
-| `POST /api/agent/uploads` | Upload a reference image. Send the raw image bytes with `Content-Type: image/png`, `image/jpeg`, or `image/webp`, and `Content-Length`. Maximum 10 MB; both image dimensions must be at least 160 pixels. Returns `path` and `url`. |
-| `POST /api/agent/jobs` | Create a paid job. Requires `Content-Type: application/json` and `Idempotency-Key`. |
-| `GET /api/agent/jobs` | List up to 30 recent jobs belonging to the account. |
-| `GET /api/agent/jobs/{jobId}` | Read one owned job's status and outputs. Poll this endpoint until the job completes. |
+| Method and path               | Purpose                                                                                                                                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/agent/models`       | List models, settings, and the credit cost for each available resolution and duration.                                                                                                                                              |
+| `GET /api/agent/balance`      | Read the account credit balance.                                                                                                                                                                                                    |
+| `POST /api/agent/uploads`     | Upload a reference image. Send the raw image bytes with `Content-Type: image/png`, `image/jpeg`, or `image/webp`, and `Content-Length`. Maximum 10 MB; both image dimensions must be at least 160 pixels. Returns `path` and `url`. |
+| `POST /api/agent/jobs`        | Create a paid job. Requires `Content-Type: application/json` and `Idempotency-Key`.                                                                                                                                                 |
+| `GET /api/agent/jobs`         | List up to 30 recent jobs belonging to the account.                                                                                                                                                                                 |
+| `GET /api/agent/jobs/{jobId}` | Read one owned job's status and outputs. Poll this endpoint until the job completes.                                                                                                                                                |
 
 To create a job, supply a model ID and nonempty prompt, with optional settings and reference images:
 

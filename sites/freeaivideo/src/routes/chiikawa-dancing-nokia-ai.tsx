@@ -55,11 +55,22 @@ function MemePage() {
       </ul>
       <p>{m.pages_chiikawa_prompt_note()}</p>
       <h2>{m.pages_chiikawa_questions_heading()}</h2>
-      <p><strong>{m.pages_chiikawa_question_meaning()}</strong> {m.pages_chiikawa_answer_meaning()}</p>
-      <p><strong>{m.pages_chiikawa_question_photo()}</strong> {m.pages_chiikawa_answer_photo()}</p>
-      <p><strong>{m.pages_chiikawa_question_exact()}</strong> {m.pages_chiikawa_answer_exact()}</p>
-      <p><strong>{m.pages_chiikawa_question_free()}</strong> {m.pages_chiikawa_answer_free()}</p>
-      <p>{m.pages_chiikawa_ready()} <a href="/?preset=chiikawa-nokia#tool">{m.pages_chiikawa_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_chiikawa_question_meaning()}</strong> {m.pages_chiikawa_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_chiikawa_question_photo()}</strong> {m.pages_chiikawa_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_chiikawa_question_exact()}</strong> {m.pages_chiikawa_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_chiikawa_question_free()}</strong> {m.pages_chiikawa_answer_free()}
+      </p>
+      <p>
+        {m.pages_chiikawa_ready()}{' '}
+        <a href="/?preset=chiikawa-nokia#tool">{m.pages_chiikawa_open_generator()}</a>
+      </p>
     </section>
   );
 }

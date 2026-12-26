@@ -45,14 +45,14 @@ commercial-facing video API found.
 
 ## Tier 2 — recurring or one-shot credits (buffer, not a solution)
 
-| Channel | What's free | Catch |
-| --- | --- | --- |
-| Volcano Engine Seedance 2.0-fast beta | 20 calls/month per verified account, resets monthly, QPS ≤ 2, 1–10 s | Must apply for the beta tier; tiny volume, explicitly not for production |
-| Aliyun Bailian new-user quota | Video generation quota, 90 days from activation | One-time; failure calls don't consume quota |
-| Novita.ai | $100 sandbox credits, 90 days | One-time |
-| fal.ai signup credits | Small sign-up credit, no card needed | One-time; **fal Startup Program: $1k–5k credits for Europe/Asia startups** — the legit lever here |
-| Google for Startups | $2k (bootstrapped) up to $250k/yr (AI-first), covers Vertex incl. Veo | Application, funding-stage criteria |
-| Vidu / Kling / MiniMax open platforms | New-user credits reported, amounts unverified | Verify at signup; one-time |
+| Channel                               | What's free                                                           | Catch                                                                                             |
+| ------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Volcano Engine Seedance 2.0-fast beta | 20 calls/month per verified account, resets monthly, QPS ≤ 2, 1–10 s  | Must apply for the beta tier; tiny volume, explicitly not for production                          |
+| Aliyun Bailian new-user quota         | Video generation quota, 90 days from activation                       | One-time; failure calls don't consume quota                                                       |
+| Novita.ai                             | $100 sandbox credits, 90 days                                         | One-time                                                                                          |
+| fal.ai signup credits                 | Small sign-up credit, no card needed                                  | One-time; **fal Startup Program: $1k–5k credits for Europe/Asia startups** — the legit lever here |
+| Google for Startups                   | $2k (bootstrapped) up to $250k/yr (AI-first), covers Vertex incl. Veo | Application, funding-stage criteria                                                               |
+| Vidu / Kling / MiniMax open platforms | New-user credits reported, amounts unverified                         | Verify at signup; one-time                                                                        |
 
 Red line: never farm these by rotating new accounts — every provider binds quotas to
 verified identity and this is ToS-violation + ban territory for the whole funnel. Use the

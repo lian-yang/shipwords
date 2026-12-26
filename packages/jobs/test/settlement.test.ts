@@ -2,25 +2,73 @@ import { env } from 'cloudflare:test';
 import { getBalance, grantCredits, spendCredits } from '@shipwords/core/credits/ledger';
 import { createDb } from '@shipwords/core/db/client';
 import { describe, expect, it } from 'vitest';
-import { BILLING_PENDING, BILLING_REFUNDED, BILLING_REFUNDING, appendUpstreamJob, cancelQueued, claimUpstreamJob, loadJob, markFailed, pendingSubmit, reconcileFailure, spendKey } from '../src/lifecycle';
+import {
+  appendUpstreamJob,
+  BILLING_PENDING,
+  BILLING_REFUNDED,
+  BILLING_REFUNDING,
+  cancelQueued,
+  claimUpstreamJob,
+  loadJob,
+  markFailed,
+  pendingSubmit,
+  reconcileFailure,
+  spendKey,
+} from '../src/lifecycle';
 import { jobs } from '../src/schema';
 import type { PollResult, UpstreamAdapter, UpstreamCost } from '../src/upstream';
 
 const db = createDb(env.DB);
-const input = { upstreamModel: 'vendor/model', kind: 'video' as const, prompt: '测试', references: [], parameters: { duration: 4 }, maxCost: '0.12' };
+const input = {
+  upstreamModel: 'vendor/model',
+  kind: 'video' as const,
+  prompt: '测试',
+  references: [],
+  parameters: { duration: 4 },
+  maxCost: '0.12',
+};
 async function job(upstream = 'yir') {
   const id = `j_${crypto.randomUUID()}`;
   const userId = `u_${crypto.randomUUID()}`;
   await grantCredits(db, { userId, amount: 20, idemKey: `g:${id}`, source: 'test' });
-  await spendCredits(db, { userId, amount: 10, idemKey: spendKey(id) }, [db.insert(jobs).values({
-    id, userId, modelId: 'x', kind: 'video', upstream, prompt: 'x', inputJson: '{"_verifiedBilling":true}', costCredits: 10,
-  })]);
+  await spendCredits(db, { userId, amount: 10, idemKey: spendKey(id) }, [
+    db.insert(jobs).values({
+      id,
+      userId,
+      modelId: 'x',
+      kind: 'video',
+      upstream,
+      prompt: 'x',
+      inputJson: '{"_verifiedBilling":true}',
+      costCredits: 10,
+    }),
+  ]);
   return { id, userId };
 }
-function adapter(status: PollResult, cost: UpstreamCost | Error, calls: string[] = [], free = false): UpstreamAdapter {
-  return { name: 'yir', ...(free ? { freeUpstream: true } : {}), submit: async () => { calls.push('submit'); return { upstreamJobId: 'unexpected' }; },
-    poll: async (id: string) => { calls.push(`poll:${id}`); return status; }, cancel: async () => {},
-    cost: async (id: string) => { calls.push(`cost:${id}`); if (cost instanceof Error) throw cost; return cost; } };
+function adapter(
+  status: PollResult,
+  cost: UpstreamCost | Error,
+  calls: string[] = [],
+  free = false,
+): UpstreamAdapter {
+  return {
+    name: 'yir',
+    ...(free ? { freeUpstream: true } : {}),
+    submit: async () => {
+      calls.push('submit');
+      return { upstreamJobId: 'unexpected' };
+    },
+    poll: async (id: string) => {
+      calls.push(`poll:${id}`);
+      return status;
+    },
+    cancel: async () => {},
+    cost: async (id: string) => {
+      calls.push(`cost:${id}`);
+      if (cost instanceof Error) throw cost;
+      return cost;
+    },
+  };
 }
 async function submitted(id: string) {
   const pending = pendingSubmit(input, id);
@@ -46,7 +94,8 @@ describe('billing-aware settlement', () => {
     expect((await getBalance(db, userId)).available).toBe(20);
   });
   it('only terminal, settled zero refunds, even under duplicate concurrent reconciliation', async () => {
-    const { id, userId } = await job(); await submitted(id);
+    const { id, userId } = await job();
+    await submitted(id);
     await markFailed(db, id, 'failed', 'upstream_failed', 'bad');
     const bill = adapter(terminal, { usd: '0.000000', settled: true });
     await Promise.all([reconcileFailure(db, id, { yir: bill }), reconcileFailure(db, id, { yir: bill })]);
@@ -60,21 +109,29 @@ describe('billing-aware settlement', () => {
       [terminal, { usd: '-0', settled: true }],
       [terminal, new Error('billing unavailable')],
     ] as [PollResult, UpstreamCost | Error][]) {
-      const { id, userId } = await job(); await submitted(id); await markFailed(db, id, 'failed', 'x', 'x');
+      const { id, userId } = await job();
+      await submitted(id);
+      await markFailed(db, id, 'failed', 'x', 'x');
       await reconcileFailure(db, id, { yir: adapter(state, amount) });
       expect(await loadJob(db, id)).toMatchObject({ errorCode: BILLING_PENDING });
       expect((await getBalance(db, userId)).available).toBe(10);
     }
   });
   it('settled positive cost keeps credits, and later stale reads cannot reopen settlement', async () => {
-    const { id, userId } = await job(); await submitted(id); await markFailed(db, id, 'failed', 'x', 'x');
+    const { id, userId } = await job();
+    await submitted(id);
+    await markFailed(db, id, 'failed', 'x', 'x');
     await reconcileFailure(db, id, { yir: adapter(terminal, { usd: '0.000001', settled: true }) });
     await reconcileFailure(db, id, { yir: adapter(terminal, { usd: '0', settled: false }) });
-    expect(await loadJob(db, id)).toMatchObject({ errorCode: 'billing_charged', upstreamCostUsd: '0.000001' });
+    expect(await loadJob(db, id)).toMatchObject({
+      errorCode: 'billing_charged',
+      upstreamCostUsd: '0.000001',
+    });
     expect((await getBalance(db, userId)).available).toBe(10);
   });
   it('terminal unresolved request is not resent during reconciliation', async () => {
-    const { id, userId } = await job(); await claimUpstreamJob(db, id, 0, pendingSubmit(input, id));
+    const { id, userId } = await job();
+    await claimUpstreamJob(db, id, 0, pendingSubmit(input, id));
     await markFailed(db, id, 'failed', 'timeout', 'timeout');
     const calls: string[] = [];
     await reconcileFailure(db, id, { yir: adapter(terminal, { usd: '0', settled: true }, calls) });
@@ -88,8 +145,13 @@ describe('billing-aware settlement', () => {
     await claimUpstreamJob(db, lost.id, 0, pendingSubmit(input, lost.id));
     await markFailed(db, lost.id, 'failed', 'upstream_failed', 'overloaded');
     const calls: string[] = [];
-    await reconcileFailure(db, lost.id, { zhipu: adapter(terminal, { usd: '0', settled: true }, calls, true) });
-    expect(await loadJob(db, lost.id)).toMatchObject({ errorCode: BILLING_REFUNDED, upstreamCostUsd: '0.000000' });
+    await reconcileFailure(db, lost.id, {
+      zhipu: adapter(terminal, { usd: '0', settled: true }, calls, true),
+    });
+    expect(await loadJob(db, lost.id)).toMatchObject({
+      errorCode: BILLING_REFUNDED,
+      upstreamCostUsd: '0.000000',
+    });
     expect((await getBalance(db, lost.userId)).available).toBe(20);
     expect(calls).toEqual([]);
     // Same shape on a billing upstream keeps the freeze.
@@ -101,16 +163,24 @@ describe('billing-aware settlement', () => {
     expect((await getBalance(db, frozen.userId)).available).toBe(10);
   });
   it('a free upstream still waits for real tasks and still charges when one bills', async () => {
-    const { id, userId } = await job('zhipu'); await submitted(id); await markFailed(db, id, 'failed', 'x', 'x');
-    await reconcileFailure(db, id, { zhipu: adapter({ state: 'running' }, { usd: '0', settled: true }, [], true) });
+    const { id, userId } = await job('zhipu');
+    await submitted(id);
+    await markFailed(db, id, 'failed', 'x', 'x');
+    await reconcileFailure(db, id, {
+      zhipu: adapter({ state: 'running' }, { usd: '0', settled: true }, [], true),
+    });
     expect(await loadJob(db, id)).toMatchObject({ errorCode: BILLING_PENDING });
     expect((await getBalance(db, userId)).available).toBe(10);
     await reconcileFailure(db, id, { zhipu: adapter(terminal, { usd: '0.5', settled: true }, [], true) });
-    expect(await loadJob(db, id)).toMatchObject({ errorCode: 'billing_charged', upstreamCostUsd: '0.500000' });
+    expect(await loadJob(db, id)).toMatchObject({
+      errorCode: 'billing_charged',
+      upstreamCostUsd: '0.500000',
+    });
     expect((await getBalance(db, userId)).available).toBe(10);
   });
   it('records a late verified pending submission after failure so its cost can be settled', async () => {
-    const { id, userId } = await job(); await submitted(id);
+    const { id, userId } = await job();
+    await submitted(id);
     expect(await claimUpstreamJob(db, id, 1, pendingSubmit(input, `${id}:second`))).toBe(true);
     await markFailed(db, id, 'failed', 'timeout', 'timeout');
     expect(await appendUpstreamJob(db, id, 1, 'up_2')).toBe(true);
@@ -122,27 +192,40 @@ describe('billing-aware settlement', () => {
     expect(await appendUpstreamJob(db, id, 2, 'up_new')).toBe(false);
   });
   it('a persisted refund-in-progress finishes once after interruption', async () => {
-    const { id, userId } = await job(); await submitted(id); await markFailed(db, id, 'failed', 'x', 'x');
+    const { id, userId } = await job();
+    await submitted(id);
+    await markFailed(db, id, 'failed', 'x', 'x');
     const { eq } = await import('drizzle-orm');
-    await db.update(jobs).set({ errorCode: BILLING_REFUNDING, upstreamCostUsd: '0.000000' }).where(eq(jobs.id, id));
+    await db
+      .update(jobs)
+      .set({ errorCode: BILLING_REFUNDING, upstreamCostUsd: '0.000000' })
+      .where(eq(jobs.id, id));
     await Promise.all([reconcileFailure(db, id, {}), reconcileFailure(db, id, {})]);
     expect(await loadJob(db, id)).toMatchObject({ errorCode: BILLING_REFUNDED });
     expect((await getBalance(db, userId)).available).toBe(20);
   });
   it('every segment must finish with a settled zero bill', async () => {
-    const { id, userId } = await job(); await submitted(id);
+    const { id, userId } = await job();
+    await submitted(id);
     const pending = pendingSubmit(input, `${id}:second`);
     expect(await claimUpstreamJob(db, id, 1, pending)).toBe(true);
     expect(await appendUpstreamJob(db, id, 1, 'up_2')).toBe(true);
     await markFailed(db, id, 'failed', 'x', 'x');
-    const upstream: UpstreamAdapter = { ...adapter(terminal, { usd: '0', settled: true }),
-      cost: async (id) => id === 'up_2' ? { usd: '0.00000001', settled: true } : { usd: '0', settled: true } };
+    const upstream: UpstreamAdapter = {
+      ...adapter(terminal, { usd: '0', settled: true }),
+      cost: async (id) =>
+        id === 'up_2' ? { usd: '0.00000001', settled: true } : { usd: '0', settled: true },
+    };
     await reconcileFailure(db, id, { yir: upstream });
-    expect(await loadJob(db, id)).toMatchObject({ errorCode: 'billing_charged', upstreamCostUsd: '0.00000001' });
+    expect(await loadJob(db, id)).toMatchObject({
+      errorCode: 'billing_charged',
+      upstreamCostUsd: '0.00000001',
+    });
     expect((await getBalance(db, userId)).available).toBe(10);
   });
   it('a free upstream polls and bills only the real tasks among lost ones', async () => {
-    const { id } = await job('zhipu'); await submitted(id);
+    const { id } = await job('zhipu');
+    await submitted(id);
     const pending = pendingSubmit(input, `${id}:second`);
     expect(await claimUpstreamJob(db, id, 1, pending)).toBe(true);
     await markFailed(db, id, 'failed', 'x', 'x');

@@ -15,7 +15,10 @@ export const Route = createFileRoute('/dog-elevator-prank-ai')({
         {
           '@type': 'FAQPage',
           mainEntity: [
-            { question: m.pages_dogelevator_question_meaning(), answer: m.pages_dogelevator_answer_meaning() },
+            {
+              question: m.pages_dogelevator_question_meaning(),
+              answer: m.pages_dogelevator_answer_meaning(),
+            },
             { question: m.pages_dogelevator_question_photo(), answer: m.pages_dogelevator_answer_photo() },
             { question: m.pages_dogelevator_question_exact(), answer: m.pages_dogelevator_answer_exact() },
             { question: m.pages_dogelevator_question_free(), answer: m.pages_dogelevator_answer_free() },
@@ -55,11 +58,22 @@ function DogElevatorPrankPage() {
       </ul>
       <p>{m.pages_dogelevator_prompt_note()}</p>
       <h2>{m.pages_dogelevator_questions_heading()}</h2>
-      <p><strong>{m.pages_dogelevator_question_meaning()}</strong> {m.pages_dogelevator_answer_meaning()}</p>
-      <p><strong>{m.pages_dogelevator_question_photo()}</strong> {m.pages_dogelevator_answer_photo()}</p>
-      <p><strong>{m.pages_dogelevator_question_exact()}</strong> {m.pages_dogelevator_answer_exact()}</p>
-      <p><strong>{m.pages_dogelevator_question_free()}</strong> {m.pages_dogelevator_answer_free()}</p>
-      <p>{m.pages_dogelevator_ready()} <a href="/?preset=dog-elevator-prank#tool">{m.pages_dogelevator_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_dogelevator_question_meaning()}</strong> {m.pages_dogelevator_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_dogelevator_question_photo()}</strong> {m.pages_dogelevator_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_dogelevator_question_exact()}</strong> {m.pages_dogelevator_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_dogelevator_question_free()}</strong> {m.pages_dogelevator_answer_free()}
+      </p>
+      <p>
+        {m.pages_dogelevator_ready()}{' '}
+        <a href="/?preset=dog-elevator-prank#tool">{m.pages_dogelevator_open_generator()}</a>
+      </p>
     </section>
   );
 }

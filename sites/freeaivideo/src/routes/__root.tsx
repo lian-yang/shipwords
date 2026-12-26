@@ -33,9 +33,10 @@ export const Route = createRootRoute({
     // Analytics scripts are skipped in local dev so dev traffic stays out of reports.
     // Checkout returns contain an order id in the URL. Do not load any analytics
     // there, including automatic page views; the paid event is deferred to a clean URL.
-    scripts: import.meta.env.DEV || matches.some((match) => match._notFound || match.status === 'notFound')
-      ? []
-      : guardAnalyticsScripts(analyticsScripts(site)),
+    scripts:
+      import.meta.env.DEV || matches.some((match) => match._notFound || match.status === 'notFound')
+        ? []
+        : guardAnalyticsScripts(analyticsScripts(site)),
   }),
   shellComponent: Document,
   component: Layout,

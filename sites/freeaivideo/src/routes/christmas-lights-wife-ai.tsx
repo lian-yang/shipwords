@@ -55,11 +55,22 @@ function XmasLightsPage() {
       </ul>
       <p>{m.pages_xmaslights_prompt_note()}</p>
       <h2>{m.pages_xmaslights_questions_heading()}</h2>
-      <p><strong>{m.pages_xmaslights_question_meaning()}</strong> {m.pages_xmaslights_answer_meaning()}</p>
-      <p><strong>{m.pages_xmaslights_question_photo()}</strong> {m.pages_xmaslights_answer_photo()}</p>
-      <p><strong>{m.pages_xmaslights_question_exact()}</strong> {m.pages_xmaslights_answer_exact()}</p>
-      <p><strong>{m.pages_xmaslights_question_free()}</strong> {m.pages_xmaslights_answer_free()}</p>
-      <p>{m.pages_xmaslights_ready()} <a href="/?preset=christmas-lights-wife#tool">{m.pages_xmaslights_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_xmaslights_question_meaning()}</strong> {m.pages_xmaslights_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_xmaslights_question_photo()}</strong> {m.pages_xmaslights_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_xmaslights_question_exact()}</strong> {m.pages_xmaslights_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_xmaslights_question_free()}</strong> {m.pages_xmaslights_answer_free()}
+      </p>
+      <p>
+        {m.pages_xmaslights_ready()}{' '}
+        <a href="/?preset=christmas-lights-wife#tool">{m.pages_xmaslights_open_generator()}</a>
+      </p>
     </section>
   );
 }

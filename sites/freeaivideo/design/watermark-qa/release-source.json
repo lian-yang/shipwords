@@ -22,12 +22,7 @@
   "verification_completed_at": "2026-11-01T11:57:53.171498+00:00",
   "local_browser": "passed",
   "production_browser": "passed",
-  "seo_fields_unchanged": [
-    "title",
-    "h1",
-    "canonical",
-    "description"
-  ],
+  "seo_fields_unchanged": ["title", "h1", "canonical", "description"],
   "real_generation_submitted": false,
   "real_payment_made": false
 }

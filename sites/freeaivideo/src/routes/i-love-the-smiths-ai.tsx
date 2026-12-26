@@ -55,11 +55,22 @@ function SmithsPage() {
       </ul>
       <p>{m.pages_smiths_prompt_note()}</p>
       <h2>{m.pages_smiths_questions_heading()}</h2>
-      <p><strong>{m.pages_smiths_question_meaning()}</strong> {m.pages_smiths_answer_meaning()}</p>
-      <p><strong>{m.pages_smiths_question_photo()}</strong> {m.pages_smiths_answer_photo()}</p>
-      <p><strong>{m.pages_smiths_question_exact()}</strong> {m.pages_smiths_answer_exact()}</p>
-      <p><strong>{m.pages_smiths_question_free()}</strong> {m.pages_smiths_answer_free()}</p>
-      <p>{m.pages_smiths_ready()} <a href="/?preset=i-love-the-smiths#tool">{m.pages_smiths_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_smiths_question_meaning()}</strong> {m.pages_smiths_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_smiths_question_photo()}</strong> {m.pages_smiths_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_smiths_question_exact()}</strong> {m.pages_smiths_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_smiths_question_free()}</strong> {m.pages_smiths_answer_free()}
+      </p>
+      <p>
+        {m.pages_smiths_ready()}{' '}
+        <a href="/?preset=i-love-the-smiths#tool">{m.pages_smiths_open_generator()}</a>
+      </p>
     </section>
   );
 }

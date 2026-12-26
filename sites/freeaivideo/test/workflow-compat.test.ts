@@ -4,15 +4,15 @@ import { getBalance, grantCredits, spendCredits } from '@shipwords/core/credits/
 import { createDb } from '@shipwords/core/db/client';
 import type { Core } from '@shipwords/core/server';
 import { claimGuestJobs, loadJob, spendKey } from '@shipwords/jobs/lifecycle';
+import { creditsFor } from '@shipwords/jobs/models';
 import { jobs } from '@shipwords/jobs/schema';
 import { YirAdapter } from '@shipwords/jobs/yir';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import site from '../site.config';
 import { createSiteJob } from '../src/create-job.server';
 import { GenerationWorkflow } from '../src/generation-workflow.server';
-import { paidMaxCost } from '../src/video-pricing.server';
 import models from '../src/models.server';
-import { creditsFor } from '@shipwords/jobs/models';
+import { paidMaxCost } from '../src/video-pricing.server';
 
 const db = createDb(env.DB);
 const BASE = 'https://www.freeaivideo.app';
@@ -56,8 +56,13 @@ async function currentPaid(image = false) {
   const id = `job_${crypto.randomUUID().replaceAll('-', '')}`;
   await spendCredits(db, { userId: user.id, amount: 100, idemKey: spendKey(id), ref: id }, [
     db.insert(jobs).values({
-      id, userId: user.id, modelId: 'seedance-2-5', kind: 'video',
-      prompt: 'A lighthouse above the quiet sea', costCredits: 100, upstream: 'yir',
+      id,
+      userId: user.id,
+      modelId: 'seedance-2-5',
+      kind: 'video',
+      prompt: 'A lighthouse above the quiet sea',
+      costCredits: 100,
+      upstream: 'yir',
       inputJson: JSON.stringify({
         references: image ? [{ url: `${BASE}/files/uploads/reference.jpg`, role: 'first_frame' }] : [],
         parameters: { duration: 10, resolution: '720p', aspect_ratio: image ? 'auto' : '9:16' },
@@ -116,28 +121,46 @@ describe('account and legacy Workflow compatibility', () => {
     const user = await accountWith(5000);
     const dispatch = vi.fn(async () => ({}));
     const core = {
-      db, site,
+      db,
+      site,
       env: { DB: env.DB, OUTPUTS: env.OUTPUTS, APP_URL: BASE, GENERATION_WORKFLOW: { create: dispatch } },
       getUser: async () => user,
       log: () => {},
     } as unknown as Core;
-    const response = await createSiteJob(core, new Request(`${BASE}/api/jobs`, {
-      method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' },
-      body: JSON.stringify({ mode: 'paid', modelId: 'seedance-2-5-v2', prompt: 'A quiet sea',
-        parameters: { duration: 30, resolution: '1080p', aspect_ratio: '9:16' } }),
-    }));
+    const response = await createSiteJob(
+      core,
+      new Request(`${BASE}/api/jobs`, {
+        method: 'POST',
+        headers: { origin: BASE, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'paid',
+          modelId: 'seedance-2-5-v2',
+          prompt: 'A quiet sea',
+          parameters: { duration: 30, resolution: '1080p', aspect_ratio: '9:16' },
+        }),
+      }),
+    );
     expect(response.status).toBe(201);
-    const { job: result } = await response.json() as { job: { id: string } };
+    const { job: result } = (await response.json()) as { job: { id: string } };
     const job = (await loadJob(db, result.id))!;
     const parameters = JSON.parse(job.inputJson).parameters;
-    expect(parameters).toMatchObject({ duration: 30, resolution: '1080p', aspect_ratio: '9:16', generate_audio: false });
+    expect(parameters).toMatchObject({
+      duration: 30,
+      resolution: '1080p',
+      aspect_ratio: '9:16',
+      generate_audio: false,
+    });
     expect(job.costCredits).toBe(creditsFor(models.find((model) => model.id === job.modelId)!, parameters));
     expect((await getBalance(db, user.id)).available).toBe(5000 - job.costCredits);
     const submit = fakeUpstream();
     await actualRun(job.id, cachedSteps().step);
-    expect(submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      parameters, maxCost: paidMaxCost(job.modelId, parameters),
-    }), job.id);
+    expect(submit).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        parameters,
+        maxCost: paidMaxCost(job.modelId, parameters),
+      }),
+      job.id,
+    );
     expect((await getBalance(db, user.id)).available).toBe(5000);
   });
 
@@ -145,8 +168,14 @@ describe('account and legacy Workflow compatibility', () => {
     const user = await accountWith();
     const id = `job_${crypto.randomUUID().replaceAll('-', '')}`;
     await spendCredits(db, { userId: user.id, amount: 100, idemKey: spendKey(id), ref: id }, [
-      db.insert(jobs).values({ id, userId: user.id, modelId: 'seedance-2-5-v2', kind: 'video',
-        prompt: 'Invalid saved job', costCredits: 100, upstream: 'yir',
+      db.insert(jobs).values({
+        id,
+        userId: user.id,
+        modelId: 'seedance-2-5-v2',
+        kind: 'video',
+        prompt: 'Invalid saved job',
+        costCredits: 100,
+        upstream: 'yir',
         inputJson: JSON.stringify({ references: [], parameters: { duration: 999, resolution: '1080p' } }),
       }),
     ]);
@@ -161,11 +190,23 @@ describe('account and legacy Workflow compatibility', () => {
     const user = await accountWith();
     const id = `job_${crypto.randomUUID().replaceAll('-', '')}`;
     await spendCredits(db, { userId: user.id, amount: 10, idemKey: spendKey(id), ref: id }, [
-      db.insert(jobs).values({ id, userId: user.id, modelId: 'seedance-2-5-v2', kind: 'video',
-        prompt: 'Previously priced job', costCredits: 10, upstream: 'yir',
-        inputJson: JSON.stringify({ references: [], parameters: {
-          duration: 30, resolution: '1080p', aspect_ratio: '16:9', generate_audio: false,
-        } }),
+      db.insert(jobs).values({
+        id,
+        userId: user.id,
+        modelId: 'seedance-2-5-v2',
+        kind: 'video',
+        prompt: 'Previously priced job',
+        costCredits: 10,
+        upstream: 'yir',
+        inputJson: JSON.stringify({
+          references: [],
+          parameters: {
+            duration: 30,
+            resolution: '1080p',
+            aspect_ratio: '16:9',
+            generate_audio: false,
+          },
+        }),
       }),
     ]);
     const submit = fakeUpstream();
@@ -178,11 +219,23 @@ describe('account and legacy Workflow compatibility', () => {
     const user = await accountWith();
     const id = `job_${crypto.randomUUID().replaceAll('-', '')}`;
     await spendCredits(db, { userId: user.id, amount: 10, idemKey: spendKey(id), ref: id }, [
-      db.insert(jobs).values({ id, userId: user.id, modelId: 'seedance-2-5-v2', kind: 'video',
-        prompt: 'Previously priced job', costCredits: 10, upstream: 'yir',
-        inputJson: JSON.stringify({ references: [], parameters: {
-          duration: 4, resolution: '480p', aspect_ratio: '16:9', generate_audio: false,
-        } }),
+      db.insert(jobs).values({
+        id,
+        userId: user.id,
+        modelId: 'seedance-2-5-v2',
+        kind: 'video',
+        prompt: 'Previously priced job',
+        costCredits: 10,
+        upstream: 'yir',
+        inputJson: JSON.stringify({
+          references: [],
+          parameters: {
+            duration: 4,
+            resolution: '480p',
+            aspect_ratio: '16:9',
+            generate_audio: false,
+          },
+        }),
       }),
     ]);
     const submit = fakeUpstream();

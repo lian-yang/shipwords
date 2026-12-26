@@ -55,11 +55,22 @@ function DogCoupleDancePage() {
       </ul>
       <p>{m.pages_dogcouple_prompt_note()}</p>
       <h2>{m.pages_dogcouple_questions_heading()}</h2>
-      <p><strong>{m.pages_dogcouple_question_meaning()}</strong> {m.pages_dogcouple_answer_meaning()}</p>
-      <p><strong>{m.pages_dogcouple_question_photo()}</strong> {m.pages_dogcouple_answer_photo()}</p>
-      <p><strong>{m.pages_dogcouple_question_exact()}</strong> {m.pages_dogcouple_answer_exact()}</p>
-      <p><strong>{m.pages_dogcouple_question_free()}</strong> {m.pages_dogcouple_answer_free()}</p>
-      <p>{m.pages_dogcouple_ready()} <a href="/?preset=dog-couple-dance#tool">{m.pages_dogcouple_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_dogcouple_question_meaning()}</strong> {m.pages_dogcouple_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_dogcouple_question_photo()}</strong> {m.pages_dogcouple_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_dogcouple_question_exact()}</strong> {m.pages_dogcouple_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_dogcouple_question_free()}</strong> {m.pages_dogcouple_answer_free()}
+      </p>
+      <p>
+        {m.pages_dogcouple_ready()}{' '}
+        <a href="/?preset=dog-couple-dance#tool">{m.pages_dogcouple_open_generator()}</a>
+      </p>
     </section>
   );
 }

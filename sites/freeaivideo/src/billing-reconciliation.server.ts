@@ -15,14 +15,21 @@ export async function reconcilePendingBilling(
   adapters: Record<string, UpstreamAdapter>,
   now = Date.now(),
 ): Promise<void> {
-  const [result] = await db.select({ total: count() }).from(jobs).where(and(verified, inArray(jobs.errorCode, RETRYABLE)));
+  const [result] = await db
+    .select({ total: count() })
+    .from(jobs)
+    .where(and(verified, inArray(jobs.errorCode, RETRYABLE)));
   const total = result?.total ?? 0;
   if (!total) return;
   const pages = Math.ceil(total / BATCH_SIZE);
   const offset = (Math.floor(now / HOUR) % pages) * BATCH_SIZE;
-  const rows = await db.select({ id: jobs.id }).from(jobs)
+  const rows = await db
+    .select({ id: jobs.id })
+    .from(jobs)
     .where(and(verified, inArray(jobs.errorCode, RETRYABLE)))
-    .orderBy(asc(jobs.createdAt), asc(jobs.id)).limit(BATCH_SIZE).offset(offset);
+    .orderBy(asc(jobs.createdAt), asc(jobs.id))
+    .limit(BATCH_SIZE)
+    .offset(offset);
   for (const row of rows) {
     try {
       await reconcileFailure(db, row.id, adapters);

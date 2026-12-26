@@ -1,10 +1,10 @@
 import { createNodeYirClient } from '@yir-ai/sdk/server';
-import { validateGeneration } from '@yir-ai/sdk/shared';
 import type {
   StandardImageGenerationRequest,
   StandardMusicGenerationRequest,
   StandardVideoGenerationRequest,
 } from '@yir-ai/sdk/shared';
+import { validateGeneration } from '@yir-ai/sdk/shared';
 import {
   type PollResult,
   type SubmitInput,

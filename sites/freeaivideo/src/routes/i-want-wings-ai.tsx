@@ -55,11 +55,22 @@ function WantWingsPage() {
       </ul>
       <p>{m.pages_wantwings_prompt_note()}</p>
       <h2>{m.pages_wantwings_questions_heading()}</h2>
-      <p><strong>{m.pages_wantwings_question_meaning()}</strong> {m.pages_wantwings_answer_meaning()}</p>
-      <p><strong>{m.pages_wantwings_question_photo()}</strong> {m.pages_wantwings_answer_photo()}</p>
-      <p><strong>{m.pages_wantwings_question_exact()}</strong> {m.pages_wantwings_answer_exact()}</p>
-      <p><strong>{m.pages_wantwings_question_free()}</strong> {m.pages_wantwings_answer_free()}</p>
-      <p>{m.pages_wantwings_ready()} <a href="/?preset=i-want-wings#tool">{m.pages_wantwings_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_wantwings_question_meaning()}</strong> {m.pages_wantwings_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_wantwings_question_photo()}</strong> {m.pages_wantwings_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_wantwings_question_exact()}</strong> {m.pages_wantwings_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_wantwings_question_free()}</strong> {m.pages_wantwings_answer_free()}
+      </p>
+      <p>
+        {m.pages_wantwings_ready()}{' '}
+        <a href="/?preset=i-want-wings#tool">{m.pages_wantwings_open_generator()}</a>
+      </p>
     </section>
   );
 }

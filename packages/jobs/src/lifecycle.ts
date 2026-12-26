@@ -20,8 +20,11 @@ export const PENDING_UPSTREAM = 'pending:';
 
 /** Server-owned policy snapshot; request parameters cannot opt themselves into a settlement policy. */
 export function hasVerifiedBilling(job: Pick<JobRow, 'inputJson'>): boolean {
-  try { return (JSON.parse(job.inputJson) as { _verifiedBilling?: unknown })._verifiedBilling === true; }
-  catch { return false; }
+  try {
+    return (JSON.parse(job.inputJson) as { _verifiedBilling?: unknown })._verifiedBilling === true;
+  } catch {
+    return false;
+  }
 }
 
 /** Serialize a request before dispatch; base64 contains no comma, the existing upstream ID separator. */
@@ -61,10 +64,18 @@ export function upstreamIds(job: Pick<JobRow, 'upstreamJobId'>): string[] {
 }
 
 /** Atomically claim a slot before its request can be sent. Only an identical request may reuse a claim. */
-export async function claimUpstreamJob(db: Db, jobId: string, index: number, pending: string): Promise<boolean> {
+export async function claimUpstreamJob(
+  db: Db,
+  jobId: string,
+  index: number,
+  pending: string,
+): Promise<boolean> {
   if (index === 0) {
-    const result = await db.update(jobs).set({ status: 'submitted', upstreamJobId: pending, submittedAt: Date.now() })
-      .where(and(eq(jobs.id, jobId), eq(jobs.status, 'queued'))).run();
+    const result = await db
+      .update(jobs)
+      .set({ status: 'submitted', upstreamJobId: pending, submittedAt: Date.now() })
+      .where(and(eq(jobs.id, jobId), eq(jobs.status, 'queued')))
+      .run();
     if (result.meta.changes > 0) return true;
   }
   const job = await loadJob(db, jobId);
@@ -72,8 +83,11 @@ export async function claimUpstreamJob(db: Db, jobId: string, index: number, pen
   const ids = upstreamIds(job);
   if (ids[index] === pending) return true;
   if (ids.length !== index || !job.upstreamJobId) return false;
-  const result = await db.update(jobs).set({ upstreamJobId: [...ids, pending].join(',') })
-    .where(and(eq(jobs.id, jobId), eq(jobs.status, 'submitted'), eq(jobs.upstreamJobId, job.upstreamJobId))).run();
+  const result = await db
+    .update(jobs)
+    .set({ upstreamJobId: [...ids, pending].join(',') })
+    .where(and(eq(jobs.id, jobId), eq(jobs.status, 'submitted'), eq(jobs.upstreamJobId, job.upstreamJobId)))
+    .run();
   return result.meta.changes > 0;
 }
 
@@ -94,8 +108,13 @@ export async function appendUpstreamJob(
   const ids = upstreamIds(job);
   // Only a verified failure may record an in-flight claim after termination.
   // Legacy jobs were already refunded, so a late submission must be canceled.
-  if (job.status === 'failed' && (!hasVerifiedBilling(job) ||
-    (ids[index] !== upstreamJobId && (job.errorCode !== BILLING_PENDING || !ids[index]?.startsWith(PENDING_UPSTREAM))))) return false;
+  if (
+    job.status === 'failed' &&
+    (!hasVerifiedBilling(job) ||
+      (ids[index] !== upstreamJobId &&
+        (job.errorCode !== BILLING_PENDING || !ids[index]?.startsWith(PENDING_UPSTREAM))))
+  )
+    return false;
   if (ids[index] === upstreamJobId) return true;
   if (ids.length !== index && !ids[index]?.startsWith(PENDING_UPSTREAM)) return false;
   const next = [...ids];
@@ -105,12 +124,14 @@ export async function appendUpstreamJob(
   const result = await db
     .update(jobs)
     .set({ upstreamJobId: next.join(',') })
-    .where(and(
-      eq(jobs.id, jobId),
-      eq(jobs.status, job.status),
-      job.errorCode ? eq(jobs.errorCode, job.errorCode) : isNull(jobs.errorCode),
-      eq(jobs.upstreamJobId, job.upstreamJobId!),
-    ))
+    .where(
+      and(
+        eq(jobs.id, jobId),
+        eq(jobs.status, job.status),
+        job.errorCode ? eq(jobs.errorCode, job.errorCode) : isNull(jobs.errorCode),
+        eq(jobs.upstreamJobId, job.upstreamJobId!),
+      ),
+    )
     .run();
   if (result.meta.changes > 0) return true;
   const latest = await loadJob(db, jobId);
@@ -133,8 +154,16 @@ export async function markSucceeded(db: Db, jobId: string, outputs: StoredOutput
 
 /** Record the upstream charge of an ended job; only bookkeeping, it never touches state or credits, so a re-read simply overwrites it. */
 export async function recordUpstreamCost(db: Db, jobId: string, usd: string): Promise<void> {
-  await db.update(jobs).set({ upstreamCostUsd: usd }).where(and(eq(jobs.id, jobId),
-    sql`(${jobs.errorCode} is null or ${jobs.errorCode} not in (${BILLING_REFUNDING}, ${BILLING_REFUNDED}, ${BILLING_CHARGED}))`)).run();
+  await db
+    .update(jobs)
+    .set({ upstreamCostUsd: usd })
+    .where(
+      and(
+        eq(jobs.id, jobId),
+        sql`(${jobs.errorCode} is null or ${jobs.errorCode} not in (${BILLING_REFUNDING}, ${BILLING_REFUNDED}, ${BILLING_CHARGED}))`,
+      ),
+    )
+    .run();
 }
 
 /** Move an in-progress job to failed or canceled, then settle the refund. If the job already ended the state isn't changed, but settlement still runs. */
@@ -147,7 +176,12 @@ export async function markFailed(
 ): Promise<JobRow | null> {
   await db
     .update(jobs)
-    .set({ status, errorCode: sql`case when ${jobs.status} = 'submitted' and case when json_valid(${jobs.inputJson}) then json_extract(${jobs.inputJson}, '$._verifiedBilling') = 1 else 0 end then ${BILLING_PENDING} else ${code} end`, errorMessage: message.slice(0, 500), finishedAt: Date.now() })
+    .set({
+      status,
+      errorCode: sql`case when ${jobs.status} = 'submitted' and case when json_valid(${jobs.inputJson}) then json_extract(${jobs.inputJson}, '$._verifiedBilling') = 1 else 0 end then ${BILLING_PENDING} else ${code} end`,
+      errorMessage: message.slice(0, 500),
+      finishedAt: Date.now(),
+    })
     .where(and(eq(jobs.id, jobId), inArray(jobs.status, ACTIVE)));
   const job = await loadJob(db, jobId);
   if (job) await settleFailure(db, job);
@@ -207,15 +241,30 @@ export async function settleFailure(db: Db, job: JobRow): Promise<void> {
     const items: BatchItem[] = [...decrements, markReleased];
     await db.batch(items as [BatchItem, ...BatchItem[]]);
   }
-  if (hasVerifiedBilling(job) && (job.errorCode === BILLING_REFUNDING || (job.costCredits > 0 && job.userId))) {
-    await db.update(jobs).set({ errorCode: BILLING_REFUNDED })
-      .where(and(eq(jobs.id, job.id), inArray(jobs.status, ['failed', 'canceled']),
-        job.errorCode ? eq(jobs.errorCode, job.errorCode) : isNull(jobs.errorCode))).run();
+  if (
+    hasVerifiedBilling(job) &&
+    (job.errorCode === BILLING_REFUNDING || (job.costCredits > 0 && job.userId))
+  ) {
+    await db
+      .update(jobs)
+      .set({ errorCode: BILLING_REFUNDED })
+      .where(
+        and(
+          eq(jobs.id, job.id),
+          inArray(jobs.status, ['failed', 'canceled']),
+          job.errorCode ? eq(jobs.errorCode, job.errorCode) : isNull(jobs.errorCode),
+        ),
+      )
+      .run();
   }
 }
 
 /** Retryable, fail-closed settlement: only a complete settled-zero bill permits a refund. */
-export async function reconcileFailure(db: Db, jobId: string, adapters: Record<string, UpstreamAdapter>): Promise<JobRow | null> {
+export async function reconcileFailure(
+  db: Db,
+  jobId: string,
+  adapters: Record<string, UpstreamAdapter>,
+): Promise<JobRow | null> {
   let job = await loadJob(db, jobId);
   if (!job || !hasVerifiedBilling(job) || (job.status !== 'failed' && job.status !== 'canceled')) return job;
   if (job.errorCode === BILLING_PENDING) {
@@ -226,12 +275,15 @@ export async function reconcileFailure(db: Db, jobId: string, adapters: Record<s
     // freezes the job until human-reviewed evidence resolves it. On a free upstream no charge is possible.
     const lost = ids.some((id) => id.startsWith(PENDING_UPSTREAM));
     if (lost && adapter.freeUpstream !== true) return job;
-    const real = ids.filter((id) => !id.startsWith(SKIPPED_UPSTREAM) && !(lost && id.startsWith(PENDING_UPSTREAM)));
+    const real = ids.filter(
+      (id) => !id.startsWith(SKIPPED_UPSTREAM) && !(lost && id.startsWith(PENDING_UPSTREAM)),
+    );
     try {
       const statuses = await Promise.all(real.map((id) => adapter.poll(id, 0)));
       if (statuses.some((status) => status.state === 'running')) return job;
       const bills = await Promise.all(real.map((id) => adapter.cost!(id)));
-      if (bills.some((bill) => !bill.settled || !/^(?:0|[1-9]\d{0,30})(?:\.\d{1,30})?$/.test(bill.usd))) return job;
+      if (bills.some((bill) => !bill.settled || !/^(?:0|[1-9]\d{0,30})(?:\.\d{1,30})?$/.test(bill.usd)))
+        return job;
       const scale = Math.max(6, ...bills.map((bill) => (bill.usd.split('.')[1] ?? '').length));
       const multiplier = 10n ** BigInt(scale);
       const micros = bills.reduce((total, bill) => {
@@ -240,11 +292,22 @@ export async function reconcileFailure(db: Db, jobId: string, adapters: Record<s
       }, 0n);
       const charged = micros > 0n;
       const usd = `${micros / multiplier}.${String(micros % multiplier).padStart(scale, '0')}`;
-      const result = await db.update(jobs)
+      const result = await db
+        .update(jobs)
         .set({ errorCode: charged ? BILLING_CHARGED : BILLING_REFUNDING, upstreamCostUsd: usd })
-        .where(and(eq(jobs.id, jobId), eq(jobs.status, job.status), eq(jobs.errorCode, BILLING_PENDING), eq(jobs.upstreamJobId, job.upstreamJobId!))).run();
+        .where(
+          and(
+            eq(jobs.id, jobId),
+            eq(jobs.status, job.status),
+            eq(jobs.errorCode, BILLING_PENDING),
+            eq(jobs.upstreamJobId, job.upstreamJobId!),
+          ),
+        )
+        .run();
       if (result.meta.changes) job = (await loadJob(db, jobId))!;
-    } catch { return job; }
+    } catch {
+      return job;
+    }
   }
   if (job.errorCode !== BILLING_PENDING && job.errorCode !== BILLING_CHARGED) await settleFailure(db, job);
   return loadJob(db, jobId);
@@ -252,9 +315,9 @@ export async function reconcileFailure(db: Db, jobId: string, adapters: Record<s
 
 /** Operator-only: list frozen idempotency keys without disclosing prompts or references. */
 export function pendingSubmissionKeys(job: JobRow): { index: number; key: string }[] {
-  return upstreamIds(job).flatMap((id, index) => id.startsWith(PENDING_UPSTREAM)
-    ? [{ index, key: readPendingSubmit(id).key }]
-    : []);
+  return upstreamIds(job).flatMap((id, index) =>
+    id.startsWith(PENDING_UPSTREAM) ? [{ index, key: readPendingSubmit(id).key }] : [],
+  );
 }
 
 /** After a guest signs in, move this device's guest jobs to the new account. */

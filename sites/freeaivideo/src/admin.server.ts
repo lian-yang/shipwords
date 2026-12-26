@@ -1,17 +1,10 @@
-import { and, count, desc, eq, getTableColumns, inArray, lt, sql } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
-import {
-  creditLedger,
-  creditLots,
-  orders,
-  payments,
-  user,
-  userAttribution,
-} from '@shipwords/core/db/schema';
-import { errorResponse } from '@shipwords/core/http';
 import type { Db } from '@shipwords/core/db/client';
-import { jobs } from '@shipwords/jobs/schema';
+import { creditLedger, creditLots, orders, payments, user, userAttribution } from '@shipwords/core/db/schema';
+import { errorResponse } from '@shipwords/core/http';
 import { pendingSubmissionKeys } from '@shipwords/jobs/lifecycle';
+import { jobs } from '@shipwords/jobs/schema';
+import { and, count, desc, eq, getTableColumns, inArray, lt, sql } from 'drizzle-orm';
 import { core } from './core.server';
 import models from './models.server';
 
@@ -63,7 +56,14 @@ export interface AdminStats {
     jobs: number;
     source: string | null;
   }[];
-  orders: { id: string; productId: string; amount: number; status: string; createdAt: number; email: string | null }[];
+  orders: {
+    id: string;
+    productId: string;
+    amount: number;
+    status: string;
+    createdAt: number;
+    email: string | null;
+  }[];
   payments: {
     id: string;
     productId: string;
@@ -72,7 +72,14 @@ export interface AdminStats {
     createdAt: number;
     email: string | null;
   }[];
-  stuck: { id: string; modelId: string; status: string; createdAt: number; minutesOld: number; upstreamCostUsd: number }[];
+  stuck: {
+    id: string;
+    modelId: string;
+    status: string;
+    createdAt: number;
+    minutesOld: number;
+    upstreamCostUsd: number;
+  }[];
   recentJobs: {
     id: string;
     modelId: string;
@@ -98,8 +105,14 @@ export interface AdminStats {
 
 // Only explicit billing decisions are confirmed; other historical cost snapshots may be pending.
 const verified = sql`case when json_valid(${jobs.inputJson}) then json_extract(${jobs.inputJson}, '$._verifiedBilling') = 1 else 0 end`;
-const upstreamConfirmedUsd = sql<number>`coalesce(sum(case when ${verified} and ${jobs.errorCode} in ('billing_charged', 'billing_refunded') then cast(${jobs.upstreamCostUsd} as real) else 0 end), 0)`.mapWith(Number);
-const upstreamOtherRecordedUsd = sql<number>`coalesce(sum(case when not (${verified}) or ${jobs.errorCode} is null or ${jobs.errorCode} not in ('billing_pending', 'billing_refunding', 'billing_charged', 'billing_refunded') then cast(${jobs.upstreamCostUsd} as real) else 0 end), 0)`.mapWith(Number);
+const upstreamConfirmedUsd =
+  sql<number>`coalesce(sum(case when ${verified} and ${jobs.errorCode} in ('billing_charged', 'billing_refunded') then cast(${jobs.upstreamCostUsd} as real) else 0 end), 0)`.mapWith(
+    Number,
+  );
+const upstreamOtherRecordedUsd =
+  sql<number>`coalesce(sum(case when not (${verified}) or ${jobs.errorCode} is null or ${jobs.errorCode} not in ('billing_pending', 'billing_refunding', 'billing_charged', 'billing_refunded') then cast(${jobs.upstreamCostUsd} as real) else 0 end), 0)`.mapWith(
+    Number,
+  );
 const upstreamRowUsd = sql<number>`cast(${jobs.upstreamCostUsd} as real)`.mapWith(Number);
 /** Core tables store createdAt as timestamp_ms: drizzle returns Date, which JSON would stringify — keep numbers. */
 const ms = (value: Date | number) => new Date(value).getTime();
@@ -119,18 +132,28 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
   const [paymentTotals] = await db
     .select({
       total: count(),
-      netMinor: sql<number>`coalesce(sum(${payments.amount} - ${payments.amountRefunded}), 0)`.mapWith(Number),
+      netMinor: sql<number>`coalesce(sum(${payments.amount} - ${payments.amountRefunded}), 0)`.mapWith(
+        Number,
+      ),
     })
     .from(payments);
   const [creditTotals] = await db
     .select({ remaining: sql<number>`coalesce(sum(${creditLots.remaining}), 0)`.mapWith(Number) })
     .from(creditLots);
-  const [upstreamTotals] = await db.select({
-    confirmed: upstreamConfirmedUsd,
-    other: upstreamOtherRecordedUsd,
-    pending: sql<number>`count(*) filter (where ${verified} and ${jobs.errorCode} in ('billing_pending', 'billing_refunding'))`.mapWith(Number),
-    billingTotal: sql<number>`count(*) filter (where ${verified} and ${jobs.errorCode} in ('billing_pending', 'billing_refunding', 'billing_charged', 'billing_refunded'))`.mapWith(Number),
-  }).from(jobs);
+  const [upstreamTotals] = await db
+    .select({
+      confirmed: upstreamConfirmedUsd,
+      other: upstreamOtherRecordedUsd,
+      pending:
+        sql<number>`count(*) filter (where ${verified} and ${jobs.errorCode} in ('billing_pending', 'billing_refunding'))`.mapWith(
+          Number,
+        ),
+      billingTotal:
+        sql<number>`count(*) filter (where ${verified} and ${jobs.errorCode} in ('billing_pending', 'billing_refunding', 'billing_charged', 'billing_refunded'))`.mapWith(
+          Number,
+        ),
+    })
+    .from(jobs);
   const jobStatus = await db.select({ status: jobs.status, count: count() }).from(jobs).groupBy(jobs.status);
 
   const signupDaily = await db
@@ -161,7 +184,10 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
   const byDay = (map: Map<string, number>, day: string) => map.get(day) ?? 0;
 
   // 14-day funnel cohort: signups, how many of them generated, and how far the money path went.
-  const [funnelSignups] = await db.select({ total: count() }).from(user).where(sql`${user.createdAt} >= ${since}`);
+  const [funnelSignups] = await db
+    .select({ total: count() })
+    .from(user)
+    .where(sql`${user.createdAt} >= ${since}`);
   const [funnelActivated] = await db
     .select({ total: sql<number>`count(distinct ${jobs.userId})`.mapWith(Number) })
     .from(jobs)
@@ -171,7 +197,10 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
     .select({
       total: count(),
       paid: sql<number>`count(*) filter (where ${orders.status} = 'paid')`.mapWith(Number),
-      paidUsers: sql<number>`count(distinct case when ${orders.status} = 'paid' then ${orders.userId} end)`.mapWith(Number),
+      paidUsers:
+        sql<number>`count(distinct case when ${orders.status} = 'paid' then ${orders.userId} end)`.mapWith(
+          Number,
+        ),
     })
     .from(orders)
     .innerJoin(user, eq(user.id, orders.userId))
@@ -223,13 +252,13 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
     .orderBy(desc(user.createdAt))
     .limit(20);
   const balances = await db
-    .select({ userId: creditLots.userId, remaining: sql<number>`coalesce(sum(${creditLots.remaining}), 0)`.mapWith(Number) })
+    .select({
+      userId: creditLots.userId,
+      remaining: sql<number>`coalesce(sum(${creditLots.remaining}), 0)`.mapWith(Number),
+    })
     .from(creditLots)
     .groupBy(creditLots.userId);
-  const jobCounts = await db
-    .select({ userId: jobs.userId, count: count() })
-    .from(jobs)
-    .groupBy(jobs.userId);
+  const jobCounts = await db.select({ userId: jobs.userId, count: count() }).from(jobs).groupBy(jobs.userId);
   const attributions = await db
     .select({ userId: userAttribution.userId, utmSource: userAttribution.utmSource })
     .from(userAttribution);
@@ -275,7 +304,9 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
       upstreamUsd: upstreamRowUsd,
     })
     .from(jobs)
-    .where(and(inArray(jobs.status, ['queued', 'submitted']), lt(jobs.createdAt, Date.now() - minLimit * 60_000)))
+    .where(
+      and(inArray(jobs.status, ['queued', 'submitted']), lt(jobs.createdAt, Date.now() - minLimit * 60_000)),
+    )
     .orderBy(desc(jobs.createdAt))
     .limit(20);
   const recentRows = await db
@@ -298,13 +329,30 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
   const billingRows = await db
     .select({
       ...getTableColumns(jobs),
-      refunded: sql<number>`exists(select 1 from credit_ledger where idem_key = 'refund:job:' || ${jobs.id})`.mapWith(Number),
+      refunded:
+        sql<number>`exists(select 1 from credit_ledger where idem_key = 'refund:job:' || ${jobs.id})`.mapWith(
+          Number,
+        ),
       createdAt: jobs.createdAt,
     })
     .from(jobs)
-    .where(and(verified, inArray(jobs.errorCode, ['billing_pending', 'billing_refunding', 'billing_charged', 'billing_refunded'])))
-    .orderBy(sql`case when ${jobs.errorCode} in ('billing_pending', 'billing_refunding') then 0 else 1 end`, desc(jobs.createdAt))
-    .limit(100).offset(billingOffset);
+    .where(
+      and(
+        verified,
+        inArray(jobs.errorCode, [
+          'billing_pending',
+          'billing_refunding',
+          'billing_charged',
+          'billing_refunded',
+        ]),
+      ),
+    )
+    .orderBy(
+      sql`case when ${jobs.errorCode} in ('billing_pending', 'billing_refunding') then 0 else 1 end`,
+      desc(jobs.createdAt),
+    )
+    .limit(100)
+    .offset(billingOffset);
 
   return {
     totals: {
@@ -374,12 +422,22 @@ export async function adminStats(billingOffset = 0, db: Db = core.db): Promise<A
     billingReview: billingRows.map((row) => {
       let pendingKeys: { index: number; key: string }[] | null = [];
       if (row.errorCode === 'billing_pending') {
-        try { pendingKeys = pendingSubmissionKeys(row); } catch { pendingKeys = null; }
+        try {
+          pendingKeys = pendingSubmissionKeys(row);
+        } catch {
+          pendingKeys = null;
+        }
       }
       return {
-        id: row.id, modelId: row.modelId, status: row.status, billingStatus: row.errorCode!,
-        costCredits: row.costCredits, upstreamCostUsd: row.errorCode === 'billing_pending' ? null : row.upstreamCostUsd,
-        refunded: row.refunded === 1, createdAt: row.createdAt, pendingKeys,
+        id: row.id,
+        modelId: row.modelId,
+        status: row.status,
+        billingStatus: row.errorCode!,
+        costCredits: row.costCredits,
+        upstreamCostUsd: row.errorCode === 'billing_pending' ? null : row.upstreamCostUsd,
+        refunded: row.refunded === 1,
+        createdAt: row.createdAt,
+        pendingKeys,
       };
     }),
   };

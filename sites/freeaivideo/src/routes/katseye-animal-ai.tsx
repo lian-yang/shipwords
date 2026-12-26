@@ -55,11 +55,22 @@ function MemePage() {
       </ul>
       <p>{m.pages_katseye_prompt_note()}</p>
       <h2>{m.pages_katseye_questions_heading()}</h2>
-      <p><strong>{m.pages_katseye_question_meaning()}</strong> {m.pages_katseye_answer_meaning()}</p>
-      <p><strong>{m.pages_katseye_question_photo()}</strong> {m.pages_katseye_answer_photo()}</p>
-      <p><strong>{m.pages_katseye_question_exact()}</strong> {m.pages_katseye_answer_exact()}</p>
-      <p><strong>{m.pages_katseye_question_free()}</strong> {m.pages_katseye_answer_free()}</p>
-      <p>{m.pages_katseye_ready()} <a href="/?preset=katseye-animal#tool">{m.pages_katseye_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_katseye_question_meaning()}</strong> {m.pages_katseye_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_katseye_question_photo()}</strong> {m.pages_katseye_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_katseye_question_exact()}</strong> {m.pages_katseye_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_katseye_question_free()}</strong> {m.pages_katseye_answer_free()}
+      </p>
+      <p>
+        {m.pages_katseye_ready()}{' '}
+        <a href="/?preset=katseye-animal#tool">{m.pages_katseye_open_generator()}</a>
+      </p>
     </section>
   );
 }

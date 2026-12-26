@@ -55,11 +55,21 @@ function MemePage() {
       </ul>
       <p>{m.pages_ozil_prompt_note()}</p>
       <h2>{m.pages_ozil_questions_heading()}</h2>
-      <p><strong>{m.pages_ozil_question_meaning()}</strong> {m.pages_ozil_answer_meaning()}</p>
-      <p><strong>{m.pages_ozil_question_photo()}</strong> {m.pages_ozil_answer_photo()}</p>
-      <p><strong>{m.pages_ozil_question_exact()}</strong> {m.pages_ozil_answer_exact()}</p>
-      <p><strong>{m.pages_ozil_question_free()}</strong> {m.pages_ozil_answer_free()}</p>
-      <p>{m.pages_ozil_ready()} <a href="/?preset=ozil-goal#tool">{m.pages_ozil_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_ozil_question_meaning()}</strong> {m.pages_ozil_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_ozil_question_photo()}</strong> {m.pages_ozil_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_ozil_question_exact()}</strong> {m.pages_ozil_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_ozil_question_free()}</strong> {m.pages_ozil_answer_free()}
+      </p>
+      <p>
+        {m.pages_ozil_ready()} <a href="/?preset=ozil-goal#tool">{m.pages_ozil_open_generator()}</a>
+      </p>
     </section>
   );
 }

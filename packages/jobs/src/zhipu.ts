@@ -4,12 +4,7 @@
 // billing to read; there is also no cancel endpoint and no long-poll parameter, so cancel is a no-op and
 // poll returns immediately. See docs/live/zhipu-adapter.md.
 
-import type {
-  PollResult,
-  SubmitInput,
-  UpstreamAdapter,
-  UpstreamCost,
-} from './upstream';
+import type { PollResult, SubmitInput, UpstreamAdapter, UpstreamCost } from './upstream';
 import { UpstreamError } from './upstream';
 
 const DEFAULT_BASE_URL = 'https://open.bigmodel.cn/api';
@@ -44,7 +39,12 @@ export function buildZhipuVideoRequest(input: SubmitInput, idempotencyKey: strin
   if (input.kind !== 'video')
     throw new UpstreamError('invalid_input', `zhipu takes video jobs, got ${input.kind}`, false, true);
   if (!FREE_MODELS.has(input.upstreamModel))
-    throw new UpstreamError('invalid_input', `${input.upstreamModel} is not on the zhipu free-model allowlist`, false, true);
+    throw new UpstreamError(
+      'invalid_input',
+      `${input.upstreamModel} is not on the zhipu free-model allowlist`,
+      false,
+      true,
+    );
   if (input.references.length > 1)
     throw new UpstreamError('invalid_input', 'zhipu takes at most one reference image', false, true);
   // The model fixes the length (~5 s), so duration/resolution parameters are dropped; the aspect ratio
@@ -85,7 +85,11 @@ export class ZhipuAdapter implements UpstreamAdapter {
   }
 
   /** One JSON API call; non-2xx raises with the platform's `error.code` when present. */
-  private async request(path: string, method: 'POST' | 'GET', body?: unknown): Promise<Record<string, unknown>> {
+  private async request(
+    path: string,
+    method: 'POST' | 'GET',
+    body?: unknown,
+  ): Promise<Record<string, unknown>> {
     let response: Response;
     try {
       response = await fetch(`${this.baseURL}${path}`, {
@@ -117,7 +121,11 @@ export class ZhipuAdapter implements UpstreamAdapter {
   }
 
   async submit(input: SubmitInput, idempotencyKey: string) {
-    const task = await this.request('/paas/v4/videos/generations', 'POST', buildZhipuVideoRequest(input, idempotencyKey));
+    const task = await this.request(
+      '/paas/v4/videos/generations',
+      'POST',
+      buildZhipuVideoRequest(input, idempotencyKey),
+    );
     const id = task['id'];
     if (typeof id !== 'string' || !id)
       throw new UpstreamError('zhipu_no_task_id', 'submit returned no task id', true);
@@ -125,11 +133,18 @@ export class ZhipuAdapter implements UpstreamAdapter {
   }
 
   async poll(upstreamJobId: string): Promise<PollResult> {
-    const task = (await this.request(`/paas/v4/async-result/${encodeURIComponent(upstreamJobId)}`, 'GET')) as ZhipuTask;
+    const task = (await this.request(
+      `/paas/v4/async-result/${encodeURIComponent(upstreamJobId)}`,
+      'GET',
+    )) as ZhipuTask;
     if (task.task_status === 'SUCCESS') {
       const url = task.video_result?.[0]?.url;
       if (!url)
-        return { state: 'failed', code: 'result_missing', message: 'zhipu task succeeded without a video url' };
+        return {
+          state: 'failed',
+          code: 'result_missing',
+          message: 'zhipu task succeeded without a video url',
+        };
       return { state: 'succeeded', files: [{ url, mediaType: 'video/mp4' }] };
     }
     // The API reports FAIL without detail; content policy rejections included.

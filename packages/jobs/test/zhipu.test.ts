@@ -32,7 +32,9 @@ describe('buildZhipuVideoRequest', () => {
     ['4:3', '1280x960'],
     ['3:4', '960x1280'],
   ])('maps %s to %s', (aspect, size) => {
-    expect(buildZhipuVideoRequest({ ...base, parameters: { aspect_ratio: aspect } }, 'k')).toMatchObject({ size });
+    expect(buildZhipuVideoRequest({ ...base, parameters: { aspect_ratio: aspect } }, 'k')).toMatchObject({
+      size,
+    });
   });
 
   it('omits the size when no aspect ratio is set and sends one reference image', () => {
@@ -86,7 +88,12 @@ describe('ZhipuAdapter', () => {
   it('submits and returns the task id', async () => {
     const fetch = vi.fn(async (url: string | URL | Request) => {
       expect(String(url)).toBe('https://open.bigmodel.cn/api/paas/v4/videos/generations');
-      return jsonResponse(200, { model: 'cogvideox-flash', id: 'task_1', request_id: 'job-key-1', task_status: 'PROCESSING' });
+      return jsonResponse(200, {
+        model: 'cogvideox-flash',
+        id: 'task_1',
+        request_id: 'job-key-1',
+        task_status: 'PROCESSING',
+      });
     });
     vi.stubGlobal('fetch', fetch);
     expect(await new ZhipuAdapter({ apiKey: 'test-only' }).submit(base, 'job-key-1')).toEqual({
@@ -115,20 +122,32 @@ describe('ZhipuAdapter', () => {
   });
 
   it('fails a success without a video url', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(200, { task_status: 'SUCCESS', video_result: [] })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(200, { task_status: 'SUCCESS', video_result: [] })),
+    );
     const result = await new ZhipuAdapter({ apiKey: 'k' }).poll('task_1');
     expect(result).toMatchObject({ state: 'failed', code: 'result_missing' });
   });
 
   it('maps platform errors: 429 and 5xx retryable, 400-series rejected', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(429, { error: { code: '1302', message: '并发上限' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(429, { error: { code: '1302', message: '并发上限' } })),
+    );
     await expect(new ZhipuAdapter({ apiKey: 'k' }).submit(base, 'k')).rejects.toMatchObject({
       code: '1302',
       retryable: true,
     });
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(500, {})));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(500, {})),
+    );
     await expect(new ZhipuAdapter({ apiKey: 'k' }).poll('task_1')).rejects.toMatchObject({ retryable: true });
-    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(400, { error: { code: '1113', message: 'bad prompt' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(400, { error: { code: '1113', message: 'bad prompt' } })),
+    );
     await expect(new ZhipuAdapter({ apiKey: 'k' }).submit(base, 'k')).rejects.toMatchObject({
       code: '1113',
       retryable: false,

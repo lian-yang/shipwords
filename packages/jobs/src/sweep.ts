@@ -16,7 +16,9 @@ export async function sweepStaleJobs(db: Db, models: readonly ModelDefinition[])
   const rows = await db
     .select({ id: jobs.id, modelId: jobs.modelId, createdAt: jobs.createdAt })
     .from(jobs)
-    .where(and(inArray(jobs.status, ['queued', 'submitted']), lt(jobs.createdAt, Date.now() - minLimit * 60_000)))
+    .where(
+      and(inArray(jobs.status, ['queued', 'submitted']), lt(jobs.createdAt, Date.now() - minLimit * 60_000)),
+    )
     // A pathological backlog can't run one cron invocation out of CPU; the next run continues.
     .limit(100);
   const ended: string[] = [];

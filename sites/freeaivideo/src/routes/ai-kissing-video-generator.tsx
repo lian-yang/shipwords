@@ -85,7 +85,8 @@ function MemePage() {
         <strong>{m.pages_ai_kissing_video_question_free()}</strong> {m.pages_ai_kissing_video_answer_free()}
       </p>
       <p>
-        <strong>{m.pages_ai_kissing_video_question_signup()}</strong> {m.pages_ai_kissing_video_answer_signup()}
+        <strong>{m.pages_ai_kissing_video_question_signup()}</strong>{' '}
+        {m.pages_ai_kissing_video_answer_signup()}
       </p>
       <p>
         {m.pages_ai_kissing_video_ready()}{' '}

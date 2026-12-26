@@ -55,11 +55,21 @@ function PawsPage() {
       </ul>
       <p>{m.pages_paws_prompt_note()}</p>
       <h2>{m.pages_paws_questions_heading()}</h2>
-      <p><strong>{m.pages_paws_question_meaning()}</strong> {m.pages_paws_answer_meaning()}</p>
-      <p><strong>{m.pages_paws_question_photo()}</strong> {m.pages_paws_answer_photo()}</p>
-      <p><strong>{m.pages_paws_question_exact()}</strong> {m.pages_paws_answer_exact()}</p>
-      <p><strong>{m.pages_paws_question_free()}</strong> {m.pages_paws_answer_free()}</p>
-      <p>{m.pages_paws_ready()} <a href="/?preset=paws-at-you#tool">{m.pages_paws_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_paws_question_meaning()}</strong> {m.pages_paws_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_paws_question_photo()}</strong> {m.pages_paws_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_paws_question_exact()}</strong> {m.pages_paws_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_paws_question_free()}</strong> {m.pages_paws_answer_free()}
+      </p>
+      <p>
+        {m.pages_paws_ready()} <a href="/?preset=paws-at-you#tool">{m.pages_paws_open_generator()}</a>
+      </p>
     </section>
   );
 }

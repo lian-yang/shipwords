@@ -48,7 +48,9 @@ class FakeAdapter implements UpstreamAdapter {
     return result;
   }
   async cancel() {}
-  async cost() { return { usd: '0', settled: true }; }
+  async cost() {
+    return { usd: '0', settled: true };
+  }
 }
 
 const steps: StepRunner = { do: (_name, fn) => fn(), sleep: async () => {} };
@@ -112,10 +114,30 @@ describe('creating a music job', () => {
   it('takes the billing policy only from the server model, never client fields', async () => {
     const userId = await userWith(3);
     const legacy = fakeCore(userId, [{ ...song, allowedParameters: ['_verifiedBilling'] }]);
-    const old = await created(await legacy.jobs.create(post({ modelId: 'song', prompt: 'a', _verifiedBilling: true, parameters: { _verifiedBilling: true } })));
+    const old = await created(
+      await legacy.jobs.create(
+        post({
+          modelId: 'song',
+          prompt: 'a',
+          _verifiedBilling: true,
+          parameters: { _verifiedBilling: true },
+        }),
+      ),
+    );
     expect(JSON.parse(old.inputJson)._verifiedBilling).toBeUndefined();
-    const verified = fakeCore(userId, [{ ...song, verifiedBilling: true, allowedParameters: ['_verifiedBilling'] }]);
-    const fresh = await created(await verified.jobs.create(post({ modelId: 'song', prompt: 'b', _verifiedBilling: false, parameters: { _verifiedBilling: false } })));
+    const verified = fakeCore(userId, [
+      { ...song, verifiedBilling: true, allowedParameters: ['_verifiedBilling'] },
+    ]);
+    const fresh = await created(
+      await verified.jobs.create(
+        post({
+          modelId: 'song',
+          prompt: 'b',
+          _verifiedBilling: false,
+          parameters: { _verifiedBilling: false },
+        }),
+      ),
+    );
     expect(JSON.parse(fresh.inputJson)._verifiedBilling).toBe(true);
   });
   it('stores the lyrics and the style prompt, charges once, dispatches once', async () => {

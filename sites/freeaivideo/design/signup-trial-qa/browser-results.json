@@ -9,9 +9,7 @@
       "button": "正在查看试用额度…→",
       "buttonDisabled": true,
       "overflow": false,
-      "h1": [
-        "免费 AI 视频生成器（无需注册）"
-      ],
+      "h1": ["免费 AI 视频生成器（无需注册）"],
       "faq": {
         "visible": [
           {
@@ -86,9 +84,7 @@
     },
     "enDesktop": {
       "lang": "en",
-      "h1": [
-        "Free AI Video Generator (No Sign-Up)"
-      ],
+      "h1": ["Free AI Video Generator (No Sign-Up)"],
       "mode": "paid",
       "button": "Generate video · 100 credits→",
       "prompt": "A small paper boat crosses a quiet lake at sunrise",
@@ -183,9 +179,7 @@
       {
         "path": "/terms",
         "lang": "zh",
-        "h1": [
-          "服务条款"
-        ],
+        "h1": ["服务条款"],
         "mentionsVoucher": true,
         "hasSupport": true,
         "oldEmail": false
@@ -193,9 +187,7 @@
       {
         "path": "/privacy",
         "lang": "zh",
-        "h1": [
-          "隐私政策"
-        ],
+        "h1": ["隐私政策"],
         "mentionsVoucher": true,
         "hasSupport": true,
         "oldEmail": false
@@ -203,9 +195,7 @@
       {
         "path": "/refunds",
         "lang": "zh",
-        "h1": [
-          "退款政策"
-        ],
+        "h1": ["退款政策"],
         "mentionsVoucher": true,
         "hasSupport": true,
         "oldEmail": false

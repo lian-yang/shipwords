@@ -583,9 +583,11 @@ describe('Yir errors', () => {
     const client = {
       getJobStatus: async () => ({ status: 'failed', error: { code: 23, message: 'timed out' } }),
     };
-    await expect(
-      new YirAdapter({ apiKey: 'k' }, client as never).poll('j', 0),
-    ).resolves.toMatchObject({ state: 'failed', code: 'upstream_failed', message: 'timed out' });
+    await expect(new YirAdapter({ apiKey: 'k' }, client as never).poll('j', 0)).resolves.toMatchObject({
+      state: 'failed',
+      code: 'upstream_failed',
+      message: 'timed out',
+    });
   });
 
   it('an upstream code colliding with a billing sentinel falls back, settlement stays package-owned', async () => {

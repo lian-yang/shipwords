@@ -47,6 +47,7 @@ Show a signed-in customer's available credit balance beside the account entry an
 In the existing examples section, show actual image inputs beside their generated clips, with each image and video clearly labelled. Use a two-card grid on desktop and one column on mobile; retain native video controls and avoid cropping portrait sources. Give the prompt, selected model and settings, and an honest note about visible limitations. Prompt reuse fills only the text field; it does not imply the reference image is copied.
 
 ## GIF export
+
 Keep the original download visible. Expand GIF controls inline, with one local, silent looping preview and the measured file size beside the save action. GIF pages pair a focused prompt and photo instructions with the existing composer, with dark indigo surfaces and lavender controls. Keep the local video converter separate from credit-consuming generation.
 
 Pair each reference photo or labeled first frame with the exported GIF at the same height. Show a still for reduced motion and keep playback and sample downloads within reach.

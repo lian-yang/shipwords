@@ -11,15 +11,11 @@
     "plans": [
       {
         "title": "入门积分包",
-        "watermark": [
-          "无本站水印"
-        ]
+        "watermark": ["无本站水印"]
       },
       {
         "title": "创作积分包",
-        "watermark": [
-          "无本站水印"
-        ]
+        "watermark": ["无本站水印"]
       }
     ],
     "faqCount": 8,
@@ -37,15 +33,11 @@
     "plans": [
       {
         "title": "Starter",
-        "watermark": [
-          "No watermark added"
-        ]
+        "watermark": ["No watermark added"]
       },
       {
         "title": "Creator",
-        "watermark": [
-          "No watermark added"
-        ]
+        "watermark": ["No watermark added"]
       }
     ],
     "faqCount": 8,

@@ -10,11 +10,11 @@
 
 ## Configured entitlements
 
-| Entry | Output | Allowance |
-| --- | --- | --- |
-| Daily trial | Selected model's trial settings | One accepted request per signed device per UTC day, shared before and after sign-in; IP cap 3, site cap 10. Once the site cap is spent, the generator asks visitors to try again the next day or buy a credit pack |
-| Registration voucher | Selected model's trial settings | One voucher per eligible verified new account, valid until 30 days after registration; issuance capped at 4 per IP and 40 site-wide per UTC day |
-| Credits | Selected model, resolution and duration | Cost shown before generation; Starter $4.99/100, Creator $19.99/500, Studio $49.99/1,250; purchased credits never expire |
+| Entry                | Output                                  | Allowance                                                                                                                                                                                                          |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Daily trial          | Selected model's trial settings         | One accepted request per signed device per UTC day, shared before and after sign-in; IP cap 3, site cap 10. Once the site cap is spent, the generator asks visitors to try again the next day or buy a credit pack |
+| Registration voucher | Selected model's trial settings         | One voucher per eligible verified new account, valid until 30 days after registration; issuance capped at 4 per IP and 40 site-wide per UTC day                                                                    |
+| Credits              | Selected model, resolution and duration | Cost shown before generation; Starter $4.99/100, Creator $19.99/500, Studio $49.99/1,250; purchased credits never expire                                                                                           |
 
 The site adds no watermark. Photo support and aspect ratio behavior depend on the selected model. Trial settings and upstream cost ceilings are fixed per model on the server; paid cost ceilings depend on the selected specification. Earlier jobs keep their established execution policy. See [video pricing](design/video-pricing.md).
 

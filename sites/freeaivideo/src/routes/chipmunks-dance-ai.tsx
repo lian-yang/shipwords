@@ -55,11 +55,22 @@ function ChipmunksDancePage() {
       </ul>
       <p>{m.pages_chipmunks_prompt_note()}</p>
       <h2>{m.pages_chipmunks_questions_heading()}</h2>
-      <p><strong>{m.pages_chipmunks_question_meaning()}</strong> {m.pages_chipmunks_answer_meaning()}</p>
-      <p><strong>{m.pages_chipmunks_question_photo()}</strong> {m.pages_chipmunks_answer_photo()}</p>
-      <p><strong>{m.pages_chipmunks_question_exact()}</strong> {m.pages_chipmunks_answer_exact()}</p>
-      <p><strong>{m.pages_chipmunks_question_free()}</strong> {m.pages_chipmunks_answer_free()}</p>
-      <p>{m.pages_chipmunks_ready()} <a href="/?preset=chipmunks-dance#tool">{m.pages_chipmunks_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_chipmunks_question_meaning()}</strong> {m.pages_chipmunks_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_chipmunks_question_photo()}</strong> {m.pages_chipmunks_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_chipmunks_question_exact()}</strong> {m.pages_chipmunks_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_chipmunks_question_free()}</strong> {m.pages_chipmunks_answer_free()}
+      </p>
+      <p>
+        {m.pages_chipmunks_ready()}{' '}
+        <a href="/?preset=chipmunks-dance#tool">{m.pages_chipmunks_open_generator()}</a>
+      </p>
     </section>
   );
 }

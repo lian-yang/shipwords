@@ -9,8 +9,8 @@ import {
   loadJob,
   markFailed,
   markSucceeded,
-  pendingSubmit,
   PENDING_UPSTREAM,
+  pendingSubmit,
   readPendingSubmit,
   reconcileFailure,
   recordUpstreamCost,
@@ -124,7 +124,12 @@ export async function runGeneration(deps: RunnerDeps, jobId: string, step: StepR
       .do('notify', async () => {
         const job = await loadJob(deps.db, jobId);
         // Canceled jobs aren't notified: the user did it themselves.
-        if (job?.status === 'succeeded' || (job?.status === 'failed' && (!hasVerifiedBilling(job) || job.costCredits === 0 || job.errorCode === BILLING_REFUNDED))) await notify(job);
+        if (
+          job?.status === 'succeeded' ||
+          (job?.status === 'failed' &&
+            (!hasVerifiedBilling(job) || job.costCredits === 0 || job.errorCode === BILLING_REFUNDED))
+        )
+          await notify(job);
         return true;
       })
       .catch((error: unknown) => deps.log?.('notify failed', { jobId, error: String(error) }));
@@ -151,7 +156,9 @@ async function recordCost(deps: RunnerDeps, jobId: string, step: StepRunner): Pr
       const job = await loadJob(deps.db, jobId);
       const adapter = job ? deps.adapters[job.upstream] : undefined;
       if (!job || !TERMINAL.includes(job.status) || !adapter?.cost) return true;
-      const ids = upstreamIds(job).filter((id) => !id.startsWith(SKIPPED) && !id.startsWith(PENDING_UPSTREAM));
+      const ids = upstreamIds(job).filter(
+        (id) => !id.startsWith(SKIPPED) && !id.startsWith(PENDING_UPSTREAM),
+      );
       if (ids.length === 0) return true;
       const costs = await Promise.all(ids.map((id) => adapter.cost!(id)));
       await recordUpstreamCost(deps.db, jobId, sumUsd(costs.map((cost) => cost.usd)));
@@ -254,7 +261,9 @@ async function pollCopies(
 
 async function cancelAll(adapter: UpstreamAdapter, ids: readonly string[]) {
   await Promise.all(
-    ids.filter((id) => !id.startsWith(SKIPPED) && !id.startsWith(PENDING_UPSTREAM)).map((id) => adapter.cancel(id).catch(() => undefined)),
+    ids
+      .filter((id) => !id.startsWith(SKIPPED) && !id.startsWith(PENDING_UPSTREAM))
+      .map((id) => adapter.cancel(id).catch(() => undefined)),
   );
 }
 
@@ -436,9 +445,11 @@ async function runSteps(deps: RunnerDeps, jobId: string, step: StepRunner): Prom
           results: Object.fromEntries(open.map((part, i) => [part.partId, states[i]!])),
           // Decided inside the step: replaying a cached poll must never hedge a prep that has since finished.
           // Verified jobs cannot use untracked hedge copies. Legacy sites retain their configured behavior.
-          hedge: setup.verifiedBilling ? [] : open
-            .filter((part, i) => late && states[i]!.state === 'running' && !hedged.has(part.partId))
-            .map((part) => part.partId),
+          hedge: setup.verifiedBilling
+            ? []
+            : open
+                .filter((part, i) => late && states[i]!.state === 'running' && !hedged.has(part.partId))
+                .map((part) => part.partId),
         };
       });
       if (polled.state !== 'polled') return polled;
@@ -714,10 +725,13 @@ async function runSteps(deps: RunnerDeps, jobId: string, step: StepRunner): Prom
             parameters: { ...repair.parameters, seed: round + 1 },
             maxCost: repair.maxCost,
           };
-          const request = existing ? readPendingSubmit(existing) : { input, key: `${jobId}:${partId}:repair:${round}` };
+          const request = existing
+            ? readPendingSubmit(existing)
+            : { input, key: `${jobId}:${partId}:repair:${round}` };
           const pending = existing ?? pendingSubmit(request.input, request.key);
           if (setup.verifiedBilling) adapter.prepare?.(request.input);
-          if (setup.verifiedBilling && !(await claimUpstreamJob(deps.db, jobId, position, pending))) return { done: true as const };
+          if (setup.verifiedBilling && !(await claimUpstreamJob(deps.db, jobId, position, pending)))
+            return { done: true as const };
           try {
             const { upstreamJobId } = await adapter.submit(request.input, request.key);
             if (!(await appendUpstreamJob(deps.db, jobId, position, upstreamJobId))) {
@@ -726,7 +740,8 @@ async function runSteps(deps: RunnerDeps, jobId: string, step: StepRunner): Prom
             }
             return { upstreamJobId };
           } catch (error) {
-            if (!setup.verifiedBilling && error instanceof UpstreamError && !error.retryable) return { rejected: error.code };
+            if (!setup.verifiedBilling && error instanceof UpstreamError && !error.retryable)
+              return { rejected: error.code };
             // A rejection can race another invocation with the same idempotency key.
             // It is not proof that the persisted request never created a job.
             throw error;
@@ -831,12 +846,10 @@ async function runSteps(deps: RunnerDeps, jobId: string, step: StepRunner): Prom
           : { input: submitInput(job, index), key: single ? jobId : `${jobId}:${partId}` };
         const pending = existing ?? pendingSubmit(request.input, request.key);
         if (setup.verifiedBilling) adapter.prepare?.(request.input);
-        if (setup.verifiedBilling && !(await claimUpstreamJob(deps.db, jobId, index, pending))) return { done: true as const };
+        if (setup.verifiedBilling && !(await claimUpstreamJob(deps.db, jobId, index, pending)))
+          return { done: true as const };
         try {
-          const { upstreamJobId } = await adapter.submit(
-            request.input,
-            request.key,
-          );
+          const { upstreamJobId } = await adapter.submit(request.input, request.key);
           if (!(await appendUpstreamJob(deps.db, jobId, index, upstreamJobId))) {
             // The job was canceled during submit: nobody needs the task just placed, cancel it.
             await adapter.cancel(upstreamJobId).catch(() => undefined);
@@ -844,7 +857,12 @@ async function runSteps(deps: RunnerDeps, jobId: string, step: StepRunner): Prom
           }
           return { upstreamJobId };
         } catch (error) {
-          if (!setup.verifiedBilling && error instanceof UpstreamError && !error.retryable && index < prepCount) {
+          if (
+            !setup.verifiedBilling &&
+            error instanceof UpstreamError &&
+            !error.retryable &&
+            index < prepCount
+          ) {
             deps.log?.('prep rejected, using original photo', { jobId, part: partId, code: error.code });
             const skipped = `${SKIPPED}${partId}`;
             if (!(await appendUpstreamJob(deps.db, jobId, index, skipped))) return { done: true as const };

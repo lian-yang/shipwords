@@ -55,11 +55,21 @@ function NiceDatePage() {
       </ul>
       <p>{m.pages_nicedate_prompt_note()}</p>
       <h2>{m.pages_nicedate_questions_heading()}</h2>
-      <p><strong>{m.pages_nicedate_question_meaning()}</strong> {m.pages_nicedate_answer_meaning()}</p>
-      <p><strong>{m.pages_nicedate_question_photo()}</strong> {m.pages_nicedate_answer_photo()}</p>
-      <p><strong>{m.pages_nicedate_question_exact()}</strong> {m.pages_nicedate_answer_exact()}</p>
-      <p><strong>{m.pages_nicedate_question_free()}</strong> {m.pages_nicedate_answer_free()}</p>
-      <p>{m.pages_nicedate_ready()} <a href="/?preset=nice-date#tool">{m.pages_nicedate_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_nicedate_question_meaning()}</strong> {m.pages_nicedate_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_nicedate_question_photo()}</strong> {m.pages_nicedate_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_nicedate_question_exact()}</strong> {m.pages_nicedate_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_nicedate_question_free()}</strong> {m.pages_nicedate_answer_free()}
+      </p>
+      <p>
+        {m.pages_nicedate_ready()} <a href="/?preset=nice-date#tool">{m.pages_nicedate_open_generator()}</a>
+      </p>
     </section>
   );
 }

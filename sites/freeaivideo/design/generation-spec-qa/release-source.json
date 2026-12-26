@@ -136,10 +136,7 @@
     "sites/freeaivideo/wrangler.jsonc": "0e5942c85528f9827f292c3bde98245854281ed7d25e21c88325a7f91fc7b569"
   },
   "source_sha256": "c6120adf55c57acefb79debbf664c510a01b5e64a35f6978fd297f36bc1e6318",
-  "excluded_source_patterns": [
-    "project.inlang/cache/**",
-    "project.en.inlang/cache/**"
-  ],
+  "excluded_source_patterns": ["project.inlang/cache/**", "project.en.inlang/cache/**"],
   "requested_spec": {
     "guest": {
       "duration_seconds": 4,

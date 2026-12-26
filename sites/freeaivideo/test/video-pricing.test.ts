@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
 import { creditsFor } from '@shipwords/jobs/models';
 import { YirAdapter } from '@shipwords/jobs/yir';
 import { buildZhipuVideoRequest, ZhipuAdapter } from '@shipwords/jobs/zhipu';
+import { describe, expect, it, vi } from 'vitest';
 import catalog from '../site.models';
 import { paidParameters } from '../src/create-job.server';
 import { DEFAULT_TRIAL_MODEL_ID, restoredModelId, VIDEO_OPTIONS } from '../src/video-options';
@@ -25,8 +25,12 @@ describe('published video specifications', () => {
   });
   it('rejects unsupported Wan 2.7 text aspect ratios', () => {
     expect(VIDEO_OPTIONS['wan-2-7-v2']!.aspectRatios).toEqual(['16:9', '9:16', '1:1', '4:3', '3:4']);
-    expect(paidParameters('wan-2-7-v2', { resolution: '720p', duration: 5, aspect_ratio: '21:9' })).toBe(false);
-    expect(paidParameters('wan-2-7-v2', { resolution: '720p', duration: 5, aspect_ratio: '16:9' })).toBe(true);
+    expect(paidParameters('wan-2-7-v2', { resolution: '720p', duration: 5, aspect_ratio: '21:9' })).toBe(
+      false,
+    );
+    expect(paidParameters('wan-2-7-v2', { resolution: '720p', duration: 5, aspect_ratio: '16:9' })).toBe(
+      true,
+    );
   });
   it.each(['kling-4-0-v2', 'kling-4-0-flash-v2'])('%s rejects unsupported text aspect ratios', (id) => {
     expect(VIDEO_OPTIONS[id]!.aspectRatios).toEqual(['16:9', '9:16', '1:1', '21:9']);
@@ -54,15 +58,24 @@ describe('published video specifications', () => {
         const trial = VIDEO_OPTIONS[model.id]!.trial;
         const cap = trialMaxCost(model.id);
         expect(cap).not.toBeNull();
-        await expect(adapter.submit({
-          upstreamModel: spec.upstreamModel,
-          kind: 'video',
-          prompt: 'Test prompt',
-          references: [],
-          parameters: { resolution: trial.resolution, duration: trial.duration, aspect_ratio: '16:9',
-            ...(spec.generateAudio === undefined ? {} : { generate_audio: spec.generateAudio }) },
-          maxCost: cap!,
-        }, `test-${model.id}`)).resolves.toEqual({ upstreamJobId: 'test-upstream-job' });
+        await expect(
+          adapter.submit(
+            {
+              upstreamModel: spec.upstreamModel,
+              kind: 'video',
+              prompt: 'Test prompt',
+              references: [],
+              parameters: {
+                resolution: trial.resolution,
+                duration: trial.duration,
+                aspect_ratio: '16:9',
+                ...(spec.generateAudio === undefined ? {} : { generate_audio: spec.generateAudio }),
+              },
+              maxCost: cap!,
+            },
+            `test-${model.id}`,
+          ),
+        ).resolves.toEqual({ upstreamJobId: 'test-upstream-job' });
         expect(requests.at(-1)?.max_cost).toBe(cap);
       }
       expect(fetcher).toHaveBeenCalledTimes(5);
@@ -90,14 +103,22 @@ describe('published video specifications', () => {
         };
         const cap = paidMaxCost(model.id, parameters);
         expect(cap, model.id).not.toBeNull();
-        await expect(adapter.submit({
-          upstreamModel: spec.upstreamModel,
-          kind: 'video',
-          prompt: 'Test prompt',
-          references: spec.requiresReference ? [{ url: 'https://example.com/reference.png', role: spec.referenceRole ?? 'first_frame' }] : [],
-          parameters,
-          maxCost: cap!,
-        }, `test-${model.id}`), model.id).resolves.toEqual({ upstreamJobId: 'test-upstream-job' });
+        await expect(
+          adapter.submit(
+            {
+              upstreamModel: spec.upstreamModel,
+              kind: 'video',
+              prompt: 'Test prompt',
+              references: spec.requiresReference
+                ? [{ url: 'https://example.com/reference.png', role: spec.referenceRole ?? 'first_frame' }]
+                : [],
+              parameters,
+              maxCost: cap!,
+            },
+            `test-${model.id}`,
+          ),
+          model.id,
+        ).resolves.toEqual({ upstreamJobId: 'test-upstream-job' });
         expect(requests.at(-1)?.max_cost, model.id).toBe(cap);
       }
       expect(fetcher).toHaveBeenCalledTimes(31);

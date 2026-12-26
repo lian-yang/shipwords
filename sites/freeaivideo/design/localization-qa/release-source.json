@@ -14,11 +14,7 @@
     "packages/jobs/src/workflow.ts",
     "packages/jobs/src/turnstile.ts"
   ],
-  "excluded": [
-    "sites/test-meme",
-    "test-meme lock importer",
-    "CAPTCHA no-provider bypass"
-  ],
+  "excluded": ["sites/test-meme", "test-meme lock importer", "CAPTCHA no-provider bypass"],
   "source_sha256": "f872aa7d4c1e90c29f12547b65fb33c55c20030f826faa610a3ba9ff4d74adbb",
   "overlay_file_sha256": {
     "packages/core/src/auth/server.ts": "f23890dea0bf6453b69e89d2d1381281db0e3dd30fdff4a2e197240fdb14e788",

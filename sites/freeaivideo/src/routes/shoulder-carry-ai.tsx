@@ -55,11 +55,22 @@ function ShoulderCarryPage() {
       </ul>
       <p>{m.pages_shoulder_prompt_note()}</p>
       <h2>{m.pages_shoulder_questions_heading()}</h2>
-      <p><strong>{m.pages_shoulder_question_meaning()}</strong> {m.pages_shoulder_answer_meaning()}</p>
-      <p><strong>{m.pages_shoulder_question_photo()}</strong> {m.pages_shoulder_answer_photo()}</p>
-      <p><strong>{m.pages_shoulder_question_exact()}</strong> {m.pages_shoulder_answer_exact()}</p>
-      <p><strong>{m.pages_shoulder_question_free()}</strong> {m.pages_shoulder_answer_free()}</p>
-      <p>{m.pages_shoulder_ready()} <a href="/?preset=shoulder-carry#tool">{m.pages_shoulder_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_shoulder_question_meaning()}</strong> {m.pages_shoulder_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_shoulder_question_photo()}</strong> {m.pages_shoulder_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_shoulder_question_exact()}</strong> {m.pages_shoulder_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_shoulder_question_free()}</strong> {m.pages_shoulder_answer_free()}
+      </p>
+      <p>
+        {m.pages_shoulder_ready()}{' '}
+        <a href="/?preset=shoulder-carry#tool">{m.pages_shoulder_open_generator()}</a>
+      </p>
     </section>
   );
 }

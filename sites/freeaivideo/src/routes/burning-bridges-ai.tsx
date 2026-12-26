@@ -15,10 +15,22 @@ export const Route = createFileRoute('/burning-bridges-ai')({
         {
           '@type': 'FAQPage',
           mainEntity: [
-            { question: m.pages_burningbridges_question_meaning(), answer: m.pages_burningbridges_answer_meaning() },
-            { question: m.pages_burningbridges_question_photo(), answer: m.pages_burningbridges_answer_photo() },
-            { question: m.pages_burningbridges_question_exact(), answer: m.pages_burningbridges_answer_exact() },
-            { question: m.pages_burningbridges_question_free(), answer: m.pages_burningbridges_answer_free() },
+            {
+              question: m.pages_burningbridges_question_meaning(),
+              answer: m.pages_burningbridges_answer_meaning(),
+            },
+            {
+              question: m.pages_burningbridges_question_photo(),
+              answer: m.pages_burningbridges_answer_photo(),
+            },
+            {
+              question: m.pages_burningbridges_question_exact(),
+              answer: m.pages_burningbridges_answer_exact(),
+            },
+            {
+              question: m.pages_burningbridges_question_free(),
+              answer: m.pages_burningbridges_answer_free(),
+            },
           ].map(({ question, answer }) => ({
             '@type': 'Question',
             name: question,
@@ -55,11 +67,22 @@ function BurningBridgesPage() {
       </ul>
       <p>{m.pages_burningbridges_prompt_note()}</p>
       <h2>{m.pages_burningbridges_questions_heading()}</h2>
-      <p><strong>{m.pages_burningbridges_question_meaning()}</strong> {m.pages_burningbridges_answer_meaning()}</p>
-      <p><strong>{m.pages_burningbridges_question_photo()}</strong> {m.pages_burningbridges_answer_photo()}</p>
-      <p><strong>{m.pages_burningbridges_question_exact()}</strong> {m.pages_burningbridges_answer_exact()}</p>
-      <p><strong>{m.pages_burningbridges_question_free()}</strong> {m.pages_burningbridges_answer_free()}</p>
-      <p>{m.pages_burningbridges_ready()} <a href="/?preset=burning-bridges#tool">{m.pages_burningbridges_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_burningbridges_question_meaning()}</strong> {m.pages_burningbridges_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_burningbridges_question_photo()}</strong> {m.pages_burningbridges_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_burningbridges_question_exact()}</strong> {m.pages_burningbridges_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_burningbridges_question_free()}</strong> {m.pages_burningbridges_answer_free()}
+      </p>
+      <p>
+        {m.pages_burningbridges_ready()}{' '}
+        <a href="/?preset=burning-bridges#tool">{m.pages_burningbridges_open_generator()}</a>
+      </p>
     </section>
   );
 }

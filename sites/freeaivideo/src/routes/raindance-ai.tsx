@@ -55,11 +55,21 @@ function MemePage() {
       </ul>
       <p>{m.pages_raindance_prompt_note()}</p>
       <h2>{m.pages_raindance_questions_heading()}</h2>
-      <p><strong>{m.pages_raindance_question_meaning()}</strong> {m.pages_raindance_answer_meaning()}</p>
-      <p><strong>{m.pages_raindance_question_photo()}</strong> {m.pages_raindance_answer_photo()}</p>
-      <p><strong>{m.pages_raindance_question_exact()}</strong> {m.pages_raindance_answer_exact()}</p>
-      <p><strong>{m.pages_raindance_question_free()}</strong> {m.pages_raindance_answer_free()}</p>
-      <p>{m.pages_raindance_ready()} <a href="/?preset=raindance#tool">{m.pages_raindance_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_raindance_question_meaning()}</strong> {m.pages_raindance_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_raindance_question_photo()}</strong> {m.pages_raindance_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_raindance_question_exact()}</strong> {m.pages_raindance_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_raindance_question_free()}</strong> {m.pages_raindance_answer_free()}
+      </p>
+      <p>
+        {m.pages_raindance_ready()} <a href="/?preset=raindance#tool">{m.pages_raindance_open_generator()}</a>
+      </p>
     </section>
   );
 }

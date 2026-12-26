@@ -55,11 +55,22 @@ function TearsFallingDownFilterPage() {
       </ul>
       <p>{m.pages_tearsfall_prompt_note()}</p>
       <h2>{m.pages_tearsfall_questions_heading()}</h2>
-      <p><strong>{m.pages_tearsfall_question_meaning()}</strong> {m.pages_tearsfall_answer_meaning()}</p>
-      <p><strong>{m.pages_tearsfall_question_photo()}</strong> {m.pages_tearsfall_answer_photo()}</p>
-      <p><strong>{m.pages_tearsfall_question_exact()}</strong> {m.pages_tearsfall_answer_exact()}</p>
-      <p><strong>{m.pages_tearsfall_question_free()}</strong> {m.pages_tearsfall_answer_free()}</p>
-      <p>{m.pages_tearsfall_ready()} <a href="/?preset=tears-falling-down#tool">{m.pages_tearsfall_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_tearsfall_question_meaning()}</strong> {m.pages_tearsfall_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_tearsfall_question_photo()}</strong> {m.pages_tearsfall_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_tearsfall_question_exact()}</strong> {m.pages_tearsfall_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_tearsfall_question_free()}</strong> {m.pages_tearsfall_answer_free()}
+      </p>
+      <p>
+        {m.pages_tearsfall_ready()}{' '}
+        <a href="/?preset=tears-falling-down#tool">{m.pages_tearsfall_open_generator()}</a>
+      </p>
     </section>
   );
 }

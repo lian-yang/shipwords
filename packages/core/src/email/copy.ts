@@ -13,7 +13,12 @@ export interface EmailCopy {
   signInCode(input: { siteName: string; otp: string }): EmailMessage;
   jobReady(input: { siteName: string; kind: JobKind; resultURL: string; baseURL: string }): EmailMessage;
   jobFailed(input: { siteName: string; kind: JobKind; costCredits: number; baseURL: string }): EmailMessage;
-  checkoutReminder(input: { siteName: string; product: string; price: string; checkoutURL: string }): EmailMessage;
+  checkoutReminder(input: {
+    siteName: string;
+    product: string;
+    price: string;
+    checkoutURL: string;
+  }): EmailMessage;
 }
 
 const codeStyle = 'font-size:20px';

@@ -254,7 +254,9 @@ class FakeAdapter implements UpstreamAdapter {
   async cancel(id: string) {
     this.cancelled.push(id);
   }
-  async cost() { return { usd: '0', settled: true }; }
+  async cost() {
+    return { usd: '0', settled: true };
+  }
 }
 
 /** Simulated Workflow: successful step results are cached and not re-run on replay. */

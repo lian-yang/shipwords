@@ -55,11 +55,21 @@ function FishCuttingMemePage() {
       </ul>
       <p>{m.pages_fishcut_prompt_note()}</p>
       <h2>{m.pages_fishcut_questions_heading()}</h2>
-      <p><strong>{m.pages_fishcut_question_meaning()}</strong> {m.pages_fishcut_answer_meaning()}</p>
-      <p><strong>{m.pages_fishcut_question_photo()}</strong> {m.pages_fishcut_answer_photo()}</p>
-      <p><strong>{m.pages_fishcut_question_exact()}</strong> {m.pages_fishcut_answer_exact()}</p>
-      <p><strong>{m.pages_fishcut_question_free()}</strong> {m.pages_fishcut_answer_free()}</p>
-      <p>{m.pages_fishcut_ready()} <a href="/?preset=fish-cutting#tool">{m.pages_fishcut_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_fishcut_question_meaning()}</strong> {m.pages_fishcut_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_fishcut_question_photo()}</strong> {m.pages_fishcut_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_fishcut_question_exact()}</strong> {m.pages_fishcut_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_fishcut_question_free()}</strong> {m.pages_fishcut_answer_free()}
+      </p>
+      <p>
+        {m.pages_fishcut_ready()} <a href="/?preset=fish-cutting#tool">{m.pages_fishcut_open_generator()}</a>
+      </p>
     </section>
   );
 }

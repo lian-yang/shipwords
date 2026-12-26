@@ -8,9 +8,7 @@
     "url": "https://www.freeaivideo.app/",
     "lang": "en",
     "title": "Free AI Video — Free AI Video Generator, No Sign-Up (Seedance 2.5)",
-    "h1": [
-      "Free AI Video Generator (No Sign-Up)"
-    ],
+    "h1": ["Free AI Video Generator (No Sign-Up)"],
     "canonical": "https://www.freeaivideo.app/",
     "defaultMode": "daily-trial",
     "modes": [
@@ -121,10 +119,7 @@
     "lang": "en"
   },
   "blockedWrites": [],
-  "screenshots": [
-    "production-desktop.png",
-    "production-mobile.png"
-  ],
+  "screenshots": ["production-desktop.png", "production-mobile.png"],
   "localhostTestCookieAlreadyRestored": true,
   "http": {
     "homepage": {

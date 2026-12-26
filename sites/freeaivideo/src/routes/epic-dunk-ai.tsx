@@ -55,11 +55,21 @@ function EpicDunkPage() {
       </ul>
       <p>{m.pages_epicdunk_prompt_note()}</p>
       <h2>{m.pages_epicdunk_questions_heading()}</h2>
-      <p><strong>{m.pages_epicdunk_question_meaning()}</strong> {m.pages_epicdunk_answer_meaning()}</p>
-      <p><strong>{m.pages_epicdunk_question_photo()}</strong> {m.pages_epicdunk_answer_photo()}</p>
-      <p><strong>{m.pages_epicdunk_question_exact()}</strong> {m.pages_epicdunk_answer_exact()}</p>
-      <p><strong>{m.pages_epicdunk_question_free()}</strong> {m.pages_epicdunk_answer_free()}</p>
-      <p>{m.pages_epicdunk_ready()} <a href="/?preset=epic-dunk#tool">{m.pages_epicdunk_open_generator()}</a></p>
+      <p>
+        <strong>{m.pages_epicdunk_question_meaning()}</strong> {m.pages_epicdunk_answer_meaning()}
+      </p>
+      <p>
+        <strong>{m.pages_epicdunk_question_photo()}</strong> {m.pages_epicdunk_answer_photo()}
+      </p>
+      <p>
+        <strong>{m.pages_epicdunk_question_exact()}</strong> {m.pages_epicdunk_answer_exact()}
+      </p>
+      <p>
+        <strong>{m.pages_epicdunk_question_free()}</strong> {m.pages_epicdunk_answer_free()}
+      </p>
+      <p>
+        {m.pages_epicdunk_ready()} <a href="/?preset=epic-dunk#tool">{m.pages_epicdunk_open_generator()}</a>
+      </p>
     </section>
   );
 }
