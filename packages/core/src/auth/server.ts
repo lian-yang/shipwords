@@ -131,6 +131,7 @@ export function createAuth(deps: AuthDeps) {
     },
     plugins: [
       emailOTP({
+        storeOTP: 'hashed',
         otpLength: 6,
         expiresIn: 600,
         async sendVerificationOTP({ email, otp }) {

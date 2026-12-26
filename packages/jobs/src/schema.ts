@@ -38,6 +38,8 @@ export const jobs = sqliteTable(
     finishedAt: integer('finished_at', { mode: 'number' }),
   },
   (t) => [
+    index('jobs_status_created_idx').on(t.status, t.createdAt),
+    index('jobs_error_created_idx').on(t.errorCode, t.createdAt, t.id),
     index('jobs_user_idx').on(t.userId, t.createdAt),
     index('jobs_guest_idx').on(t.guestId, t.createdAt),
   ],

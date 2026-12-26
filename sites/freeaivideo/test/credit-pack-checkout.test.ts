@@ -62,7 +62,12 @@ describe('Studio credit pack checkout', () => {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         // A client-supplied price must never override the server catalog.
-        body: JSON.stringify({ productId: 'pack_1250', amount: 1, returnPath: '/#tool' }),
+        body: JSON.stringify({
+          requestId: crypto.randomUUID(),
+          productId: 'pack_1250',
+          amount: 1,
+          returnPath: '/#tool',
+        }),
       }),
     );
     expect(checkout.status).toBe(200);

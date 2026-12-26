@@ -43,3 +43,16 @@ describe('auth secret', () => {
     expect(response.status).toBe(404);
   });
 });
+
+it('stores no readable email code and consumes it only once', async () => {
+  const api = auth('x'.repeat(32)).api;
+  const email = 'otp@example.com';
+  const otp = await api.createVerificationOTP({ body: { email, type: 'sign-in' } });
+  const record = await env.DB.prepare('SELECT value FROM verification WHERE identifier = ?')
+    .bind(`sign-in-otp-${email}`)
+    .first<{ value: string }>();
+  expect(record!.value.split(':')[0]).not.toBe(otp);
+  const login = () => api.signInEmailOTP({ body: { email, otp } });
+  expect((await login()).user.email).toBe(email);
+  await expect(login()).rejects.toThrow();
+});

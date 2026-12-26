@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { type Db, isConstraintError, newId } from '../db/client';
+import { type Db, isConstraintError } from '../db/client';
 import { billingCustomers, orders, payments, subscriptions, webhookEvents } from '../db/schema';
 import { errorResponse, json, readJson, safeRelativePath } from '../http';
 import { findProduct, type SiteConfig } from '../site';
@@ -46,25 +46,52 @@ async function ensureCustomer(deps: BillingDeps, user: SessionUser): Promise<str
   return row?.customerRef ?? customerRef;
 }
 
-/** POST { productId, returnPath? } → { url }: creates an order and redirects to the provider's checkout. */
+/** POST { productId, requestId, returnPath? } → { url }: creates an order and redirects to the provider's checkout. */
 export async function handleCheckout(deps: BillingDeps, request: Request): Promise<Response> {
   const user = await deps.getUser(request);
   if (!user) return errorResponse(401, 'unauthorized');
-  const body = await readJson<{ productId?: string; returnPath?: string }>(request);
+  const body = await readJson<{ productId?: string; requestId?: string; returnPath?: string }>(request);
   // Price and credits come only from the server-side catalog; never trust any amount in the request.
   const product = body?.productId ? findProduct(deps.site, body.productId) : undefined;
   if (!product) return errorResponse(400, 'unknown_product');
 
+  const key = body?.requestId;
+  if (
+    typeof key !== 'string' ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(key)
+  )
+    return errorResponse(400, 'invalid_checkout_intent', 'Reload the page before checking out.');
+  const input = new TextEncoder().encode(JSON.stringify([deps.site.id, user.id, key]));
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input));
+  const orderId = `ord_${Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, '0')).join('')}`;
   const customerRef = await ensureCustomer(deps, user);
-  const orderId = newId('ord');
-  await deps.db.insert(orders).values({
-    id: orderId,
-    userId: user.id,
-    productId: product.id,
-    provider: deps.provider.name,
-    amount: product.price.amount,
-    currency: product.price.currency,
-  });
+  await deps.db
+    .insert(orders)
+    .values({
+      id: orderId,
+      userId: user.id,
+      productId: product.id,
+      provider: deps.provider.name,
+      amount: product.price.amount,
+      currency: product.price.currency,
+    })
+    .onConflictDoNothing({ target: orders.id });
+  const order = await deps.db.query.orders.findFirst({ where: eq(orders.id, orderId) });
+  if (
+    !order ||
+    order.userId !== user.id ||
+    order.productId !== product.id ||
+    order.amount !== product.price.amount ||
+    order.currency !== product.price.currency ||
+    order.provider !== deps.provider.name ||
+    order.status !== 'pending' ||
+    Date.now() - order.createdAt >= 30 * 60_000
+  )
+    return errorResponse(
+      409,
+      'checkout_intent_conflict',
+      'Check your orders before starting a new checkout.',
+    );
   const returnPath = safeReturnPath(body?.returnPath, '/account');
   const successUrl = `${deps.baseURL}/billing/return?order=${orderId}&next=${encodeURIComponent(returnPath)}`;
   const cancelUrl = `${deps.baseURL}${returnPath === '/account' ? '/pricing' : returnPath}`;

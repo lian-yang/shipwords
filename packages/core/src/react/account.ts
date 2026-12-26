@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Headless hooks for account data (balance, subscription, orders) and checkout, with no styling.
 
@@ -81,13 +81,21 @@ export function useAccount() {
 export function useCheckout() {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const sending = useRef(false);
+  const intent = useRef<{ productId: string; returnPath?: string; requestId: string } | null>(null);
   const checkout = useCallback(async (productId: string, returnPath?: string) => {
+    if (sending.current) return;
+    if (intent.current?.productId !== productId || intent.current.returnPath !== returnPath)
+      intent.current = { productId, returnPath, requestId: crypto.randomUUID() };
+    sending.current = true;
     setPending(productId);
     setError(null);
     try {
-      const { url } = await postJson<{ url: string }>('/api/billing/checkout', { productId, returnPath });
+      const { url } = await postJson<{ url: string }>('/api/billing/checkout', intent.current);
       window.location.assign(url);
     } catch (e) {
+      sending.current = false;
+      if (e instanceof ApiError && e.code === 'checkout_intent_conflict') intent.current = null;
       setError(e instanceof Error ? e.message : 'Checkout failed');
       setPending(null);
     }

@@ -408,7 +408,7 @@ describe('checkout', () => {
     const request = () =>
       new Request('https://test.example/api/billing/checkout', {
         method: 'POST',
-        body: JSON.stringify({ productId: 'pack_100' }),
+        body: JSON.stringify({ requestId: crypto.randomUUID(), productId: 'pack_100' }),
       });
     expect((await handleCheckout(deps, request())).status).toBe(401);
     currentUser = { id: uid(), email: 'a@example.com', name: 'A' };
@@ -419,13 +419,39 @@ describe('checkout', () => {
     expect((await handleCheckout(deps, unknown)).status).toBe(400);
   });
 
+  it('reuses one order for a retried intent but keeps new purchases separate', async () => {
+    currentUser = { id: uid(), email: 'intent@example.com', name: 'Buyer' };
+    const buy = async (requestId: string) => {
+      const response = await handleCheckout(
+        deps,
+        new Request('https://test.example/api/billing/checkout', {
+          method: 'POST',
+          body: JSON.stringify({ productId: 'pack_100', requestId }),
+        }),
+      );
+      expect(response.status).toBe(200);
+      return ((await response.json()) as { orderId: string }).orderId;
+    };
+    const key = crypto.randomUUID();
+    const [first, concurrent] = await Promise.all([buy(key), buy(key)]);
+    expect(concurrent).toBe(first);
+    expect(await buy(key)).toBe(first);
+    expect(await buy(crypto.randomUUID())).not.toBe(first);
+    expect(await db.select().from(orders).where(eq(orders.userId, currentUser.id))).toHaveLength(2);
+  });
+
   it('price comes only from the catalog; return path must be site-relative; order is paid after return sync', async () => {
     currentUser = { id: uid(), email: 'b@example.com', name: 'B' };
     const response = await handleCheckout(
       deps,
       new Request('https://test.example/api/billing/checkout', {
         method: 'POST',
-        body: JSON.stringify({ productId: 'pack_100', amount: 1, returnPath: '//evil.example' }),
+        body: JSON.stringify({
+          requestId: crypto.randomUUID(),
+          productId: 'pack_100',
+          amount: 1,
+          returnPath: '//evil.example',
+        }),
       }),
     );
     const { orderId } = (await response.json()) as { orderId: string };
@@ -457,7 +483,7 @@ describe('checkout', () => {
       deps,
       new Request('https://test.example/api/billing/checkout', {
         method: 'POST',
-        body: JSON.stringify({ productId: 'pack_100' }),
+        body: JSON.stringify({ requestId: crypto.randomUUID(), productId: 'pack_100' }),
       }),
     );
     const { orderId } = (await response.json()) as { orderId: string };
@@ -479,7 +505,7 @@ describe('checkout', () => {
       deps,
       new Request('https://test.example/api/billing/checkout', {
         method: 'POST',
-        body: JSON.stringify({ productId: 'pack_100' }),
+        body: JSON.stringify({ requestId: crypto.randomUUID(), productId: 'pack_100' }),
       }),
     );
     const { orderId } = (await response.json()) as { orderId: string };
@@ -513,7 +539,7 @@ describe('checkout', () => {
         deps,
         new Request('https://test.example/api/billing/checkout', {
           method: 'POST',
-          body: JSON.stringify({ productId: 'pack_100' }),
+          body: JSON.stringify({ requestId: crypto.randomUUID(), productId: 'pack_100' }),
         }),
       );
       return ((await response.json()) as { orderId: string }).orderId;

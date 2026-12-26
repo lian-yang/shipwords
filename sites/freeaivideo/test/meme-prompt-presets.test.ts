@@ -32,14 +32,21 @@ describe('meme page prompt presets', () => {
         const Component = route.options.component;
         if (!Component) throw new Error(`Missing page component for ${preset}`);
         const html = renderToStaticMarkup(createElement(Component));
-        const presetId = (href: string) => /^\/\?preset=([^&#]+)#tool$/.exec(href)?.[1];
+        const attribution = preset === 'frutiger-aero-yams' ? '&amp;entry_point=frutiger_aero_yams' : '';
+        const presetHref = (id: string) => `/?preset=${id}${attribution}#tool`;
+        const presetId = (href: string) => {
+          const id = /^\/\?preset=([^&#]+)/.exec(href)?.[1];
+          if (!id) throw new Error(`Missing preset in ${href}`);
+          expect(href).toBe(presetHref(id));
+          return id;
+        };
         const links = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>/g)]
           .map((match) => match[1])
           .filter((href) => href?.startsWith('/?preset='));
         // The first two preset links are calls to action for the page's own prompt; a longer page
         // may add one "use this prompt" link per example, each pointing at the example it shows.
-        expect(links.slice(0, 2)).toEqual([`/?preset=${preset}#tool`, `/?preset=${preset}#tool`]);
-        for (const href of links) expect(getPromptPreset(presetId(href ?? '') ?? ''), href).toBeTruthy();
+        expect(links.slice(0, 2)).toEqual([presetHref(preset), presetHref(preset)]);
+        for (const href of links) expect(getPromptPreset(presetId(href ?? '')), href).toBeTruthy();
 
         // An example shows exactly one prompt, optionally followed by the link that loads it.
         const useLink = /<a\b[^>]*href="(\/\?preset=[^"]*)"[^>]*>([^<]*)<\/a>/;
@@ -52,7 +59,9 @@ describe('meme page prompt presets', () => {
                 'li',
                 null,
                 prompt,
-                ...(link ? [' ', createElement('a', { href: link[1] }, link[2])] : []),
+                ...(link
+                  ? [' ', createElement('a', { href: link[1]!.replaceAll('&amp;', '&') }, link[2])]
+                  : []),
               ),
             ),
           );
@@ -62,7 +71,7 @@ describe('meme page prompt presets', () => {
         for (const [index, item] of examples.entries()) {
           const link = useLink.exec(item);
           if (index > 0 && link)
-            check(item, getPromptPreset(presetId(link[1]!)!), `${preset}: example ${index + 1}`);
+            check(item, getPromptPreset(presetId(link[1]!)), `${preset}: example ${index + 1}`);
         }
       } finally {
         overwriteGetLocale(originalGetLocale);

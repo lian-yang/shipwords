@@ -46,7 +46,10 @@ it('describes each visible GIF in the tool metadata and limits the free offer to
   const samples = new Set<string>();
   for (const slug of gifSlugs) {
     const head = gifHead(slug);
-    const app = JSON.parse(head.scripts[0].children);
+    const [script] = head.scripts;
+    if (!script) throw new Error(`Missing JSON-LD for ${slug}`);
+    expect(script.type).toBe('application/ld+json');
+    const app = JSON.parse(script.children);
     const html = renderToStaticMarkup(createElement(GifIntro, { slug, apply: () => {} }));
     const path = new URL(app.image.contentUrl).pathname;
     samples.add(path);
