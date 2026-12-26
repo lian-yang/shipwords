@@ -20,9 +20,14 @@ export default {
     const stats = await proxyRybbit(request, env.RYBBIT_UPSTREAM);
     if (stats) return stats;
     // Only local dev picks the locale from a cookie (for zh review); production is English only and passes requests straight to TanStack Start.
-    return import.meta.env.DEV
+    const result = import.meta.env.DEV
       ? paraglideMiddleware(request, () => handler.fetch(request))
       : handler.fetch(request);
+    const response = await result;
+    const secured = new Response(response.body, response);
+    secured.headers.set('Strict-Transport-Security', 'max-age=86400');
+    secured.headers.set('X-Content-Type-Options', 'nosniff');
+    return secured;
   },
   // Hourly cron: end stuck jobs whose client never came back (or whose Workflow instance was lost at dispatch).
   async scheduled(_controller, env, ctx) {
