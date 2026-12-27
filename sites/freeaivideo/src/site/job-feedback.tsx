@@ -25,6 +25,10 @@ export function uploadErrorText(error: unknown): string {
 
 export function generationErrorText(code: string | undefined): string {
   switch (code) {
+    case 'h3_small':
+      return m.home_h3_small();
+    case 'h3_ratio':
+      return m.home_h3_ratio();
     case 'invalid_prompt':
       return m.home_error_prompt();
     case 'invalid_references':
@@ -56,7 +60,17 @@ export function generationErrorText(code: string | undefined): string {
   }
 }
 
-export function JobCard({ job, email, onCancel }: { job: PublicJob; email?: string; onCancel: () => void }) {
+export function JobCard({
+  job,
+  email,
+  onCancel,
+  onDownload,
+}: {
+  onDownload?: () => void;
+  job: PublicJob;
+  email?: string;
+  onCancel: () => void;
+}) {
   const active = isActive(job);
   return (
     <article className="job">
@@ -69,13 +83,22 @@ export function JobCard({ job, email, onCancel }: { job: PublicJob; email?: stri
         ),
       )}
       {job.outputs.map((output) => (
-        <a key={output.url} className="button" href={output.url} download data-rybbit-event="result_download">
+        <a
+          key={output.url}
+          className="button"
+          href={output.url}
+          download
+          onClick={onDownload}
+          data-rybbit-event="result_download"
+        >
           {m.home_job_download()}
         </a>
       ))}
       {job.outputs.map(
         (output) =>
-          output.mediaType.startsWith('video/') && <GifExport key={output.url} source={output.url} />,
+          output.mediaType.startsWith('video/') && (
+            <GifExport key={output.url} source={output.url} onDownload={onDownload} />
+          ),
       )}
       {active && (
         <div className="job-pending">
@@ -109,7 +132,7 @@ export function JobCard({ job, email, onCancel }: { job: PublicJob; email?: stri
                 : m.home_job_canceled_pending({ jobId: job.id })}
         </p>
       )}
-      <p className="job-prompt">{job.prompt}</p>
+      {job.prompt && <p className="job-prompt">{job.prompt}</p>}
       {/* Only before the upstream has it: a running render bills anyway, so the engine refuses to cancel and refund it. */}
       {job.status === 'queued' && (
         <button type="button" onClick={onCancel}>

@@ -1,7 +1,12 @@
 import { errorResponse } from '@shipwords/core/http';
 import type { Core } from '@shipwords/core/server';
 import { createJobs, type JobIdempotency } from '@shipwords/jobs/handlers';
+import { imageSize } from '@shipwords/jobs/image-size';
+import type { JobsEnv } from '@shipwords/jobs/workflow';
+import { h3PhotoError, photoModel, photoPaid } from './h3-photo';
 import models from './models.server';
+import { isPhotoEffect } from './photo-effects';
+import { effectPrompts } from './photo-effects.server';
 import { createTrialJob, type SiteJobBody } from './trials.server';
 import { VIDEO_OPTIONS } from './video-options';
 import { VIDEO_UPSTREAMS } from './video-pricing.server';
@@ -54,8 +59,30 @@ export async function createSiteJob(
   const mode = body.mode === undefined ? (user ? 'paid' : 'daily-trial') : body.mode;
   if (mode !== 'paid' && mode !== 'daily-trial' && mode !== 'signup-trial')
     return errorResponse(400, 'invalid_generation_mode');
+  if (mode === 'paid' && !user) return errorResponse(401, 'login_required');
+  if (body.template !== undefined) {
+    if (!isPhotoEffect(body.template)) return errorResponse(400, 'invalid_template');
+    if (!body.mode) return errorResponse(400, 'invalid_generation_mode');
+    if (body.modelId !== photoModel || !Array.isArray(body.references) || body.references.length !== 1)
+      return errorResponse(400, 'invalid_references');
+    body.prompt = effectPrompts[body.template];
+    body.parameters = mode === 'paid' ? photoPaid : {};
+    request = new Request(request, { body: JSON.stringify(body) });
+  }
+  // Validate the actual stored photo before a voucher or credits can be spent.
+  if (body.modelId === 'minimax-h3-v2' && Array.isArray(body.references) && body.references.length === 1) {
+    const base = (core.env.APP_URL ?? core.site.url).replace(/\/$/, '');
+    const ref = body.references[0];
+    const path = typeof ref === 'string' && ref.startsWith(`${base}/`) ? ref.slice(base.length) : ref;
+    if (typeof path !== 'string' || !/^\/files\/uploads\/[a-z0-9_]+\.(jpg|png|webp)$/.test(path))
+      return errorResponse(400, 'invalid_references');
+    const file = await (core.env as unknown as JobsEnv).OUTPUTS.get(path.slice('/files/'.length));
+    const size = file && imageSize(await file.arrayBuffer());
+    if (!size) return errorResponse(400, 'invalid_references');
+    const code = h3PhotoError(size);
+    if (code) return errorResponse(422, code);
+  }
   if (mode !== 'paid') return createTrialJob(requestCore, request, user, body, mode);
-  if (!user) return errorResponse(401, 'login_required');
   const usesImage = Array.isArray(body.references) && body.references.length > 0;
   if (!paidParameters(body.modelId, body.parameters, usesImage))
     return errorResponse(400, 'invalid_parameters');

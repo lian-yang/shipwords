@@ -1,15 +1,19 @@
 import { sitemapXml } from '@shipwords/core/seo';
 import { createFileRoute } from '@tanstack/react-router';
 import { gifPaths } from '~/gif-pages';
+import { listings } from '~/photo-effects';
 import site from '../../site.config';
 
 // Register new indexable pages here.
 export const PAGES = [
   '/',
+  ...listings.map(({ id }) => `/effects/${id}`),
   ...gifPaths,
   '/seedance-2-5-free',
   '/no-watermark',
   '/models',
+  '/product-video-effect',
+  '/album-cover-motion',
   '/gemini-omni-1-2-flash',
   '/hello-2027-ai-video',
   '/shoulder-carry-ai',

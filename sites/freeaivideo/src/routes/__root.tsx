@@ -574,7 +574,10 @@ function Brand() {
 function HeaderLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
-      <Link to="/" activeOptions={{ exact: true }} onClick={onNavigate}>
+      <Link to="/" hash="templates" activeOptions={{ exact: true, includeHash: true }} onClick={onNavigate}>
+        {m.home_effect_nav()}
+      </Link>
+      <Link to="/" hash="tool" activeOptions={{ exact: true, includeHash: true }} onClick={onNavigate}>
         {m.common_nav_create()}
       </Link>
       <Link to="/ai-gif-generator" onClick={onNavigate}>

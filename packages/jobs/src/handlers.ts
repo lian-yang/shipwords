@@ -89,7 +89,14 @@ export function publicJob(job: JobRow, baseURL: string) {
       mediaType: output.mediaType,
     })),
     // Code only: the stored message holds internal detail (exceptions, upstream replies, check scores) and stays in the database and logs.
-    error: job.errorCode ? { code: job.errorCode } : null,
+    error: job.errorCode
+      ? {
+          code: job.errorCode,
+          ...(job.errorMessage === 'Content safety checks rejected the input or generated output.'
+            ? { reason: 'content_safety' as const }
+            : {}),
+        }
+      : null,
     createdAt: job.createdAt,
     finishedAt: job.finishedAt,
   };

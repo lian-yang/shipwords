@@ -14,7 +14,7 @@ export interface PublicJob {
   settlement: 'not_applicable' | 'pending' | 'refunded' | 'charged';
   outputs: { url: string; mediaType: string }[];
   /** Failure code only; sites show their own copy for failed jobs. */
-  error: { code: string } | null;
+  error: { code: string; reason?: 'content_safety' } | null;
   createdAt: number;
   finishedAt: number | null;
 }

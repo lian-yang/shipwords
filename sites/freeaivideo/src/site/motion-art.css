@@ -1,0 +1,230 @@
+.motion-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(220px, 38vh, 390px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 46% 40%, var(--tint), #0e0c1b 92%);
+}
+.motion-art > svg {
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.effect-experiments .motion-art {
+  width: 82px;
+  height: 96px;
+  flex: none;
+}
+.effect-expand {
+  margin-top: 16px;
+}
+.motion-art .sketch-trace {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.motion-playing [class*="sketch-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--action) calc(4s - var(--wait, 0s)) ease-in-out var(--wait, 0s) both;
+}
+.motion-playing .beat-1 {
+  --wait: 0.36s;
+}
+.motion-playing .beat-2 {
+  --wait: 0.72s;
+}
+.motion-playing .sketch-trace {
+  --action: sketch-trace;
+  stroke-dasharray: 1;
+}
+.motion-playing .sketch-tilt {
+  --action: sketch-tilt;
+}
+.motion-playing .sketch-rise {
+  --action: sketch-rise;
+}
+.motion-playing .sketch-drop {
+  --action: sketch-drop;
+}
+.motion-playing .sketch-toss {
+  --action: sketch-toss;
+}
+.motion-playing .sketch-glint {
+  --action: sketch-glint;
+}
+.motion-playing .sketch-page {
+  --action: sketch-page;
+  transform-origin: top;
+}
+.motion-playing .sketch-step {
+  --action: sketch-step;
+}
+.motion-playing .sketch-step.beat-1 {
+  --shift: 26px;
+}
+.motion-playing .sketch-step.beat-2 {
+  --shift: 52px;
+}
+.motion-playing .sketch-leak {
+  --action: sketch-leak;
+}
+.motion-playing .sketch-close {
+  --action: sketch-close;
+}
+.motion-playing .sketch-bow {
+  --action: sketch-bow;
+}
+@keyframes sketch-trace {
+  0%,
+  7% {
+    stroke-dashoffset: 1;
+  }
+  60%,
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes sketch-tilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  40%,
+  65% {
+    transform: rotate(-11deg);
+  }
+}
+@keyframes sketch-rise {
+  0%,
+  12% {
+    transform: translateY(35px) scale(0.4);
+    opacity: 0;
+  }
+  46%,
+  65% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+}
+@keyframes sketch-drop {
+  0%,
+  12% {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+  42% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(10px, 66px) rotate(18deg);
+    opacity: 0;
+  }
+}
+@keyframes sketch-toss {
+  0%,
+  10%,
+  88%,
+  100% {
+    transform: translateY(58px) scaleY(0.2);
+  }
+  47% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes sketch-glint {
+  0%,
+  25%,
+  75%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0.18;
+  }
+  44% {
+    transform: scale(1) rotate(90deg);
+    opacity: 1;
+  }
+}
+@keyframes sketch-page {
+  0%,
+  14% {
+    transform: scaleY(1.85);
+    opacity: 1;
+  }
+  62%,
+  100% {
+    transform: scaleY(-1.3);
+    opacity: 0;
+  }
+}
+@keyframes sketch-step {
+  0%,
+  18% {
+    transform: translateX(calc(var(--shift, 0px) - 52px));
+  }
+  52% {
+    transform: translateY(-6px) rotate(10deg);
+  }
+  82%,
+  100% {
+    transform: translateX(var(--shift, 0px));
+  }
+}
+@keyframes sketch-leak {
+  0% {
+    transform: translateX(-70px);
+    opacity: 0;
+  }
+  46% {
+    opacity: 0.78;
+  }
+  96%,
+  100% {
+    transform: translateX(143px);
+    opacity: 0;
+  }
+}
+@keyframes sketch-close {
+  0% {
+    transform: translateX(-18px);
+  }
+  68%,
+  100% {
+    transform: translateX(10px);
+  }
+}
+@keyframes sketch-bow {
+  0%,
+  15% {
+    transform: translateX(-6px);
+  }
+  48% {
+    transform: translateX(8px);
+  }
+  85%,
+  100% {
+    transform: translateX(105px);
+  }
+}
+@media (max-width: 640px) {
+  .slice-preview .motion-art {
+    height: clamp(180px, 28vh, 235px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-playing [class*="sketch-"] {
+    animation-timing-function: steps(1, end);
+  }
+}

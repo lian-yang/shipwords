@@ -21,6 +21,7 @@ import { m } from '~/paraglide/messages.js';
 import { getLocale } from '~/paraglide/runtime.js';
 import { useSharedCreditBalance } from '~/site/credit-balance';
 import { CreditSummary, creditShortfall } from '~/site/credit-summary';
+import { EffectGallery } from '~/site/effect-gallery';
 import { getFaqs } from '~/site/faq';
 import { GifIntro, gifPrompt } from '~/site/gif-page';
 import { HorizonScene } from '~/site/horizon-scene';
@@ -822,6 +823,7 @@ export function ToolPage({ gif }: { gif?: GifSlug }) {
         </div>
       </section>
 
+      {!gif && <EffectGallery />}
       {!gif && <HomeSections applyPrompt={applyPrompt} selectedCost={mode === 'paid' ? cost : null} />}
     </div>
   );

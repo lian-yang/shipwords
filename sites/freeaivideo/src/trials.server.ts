@@ -21,6 +21,7 @@ const DAY = 86_400_000;
 type User = Awaited<ReturnType<Core['getUser']>>;
 
 export interface SiteJobBody {
+  template?: unknown;
   mode?: unknown;
   modelId?: unknown;
   prompt?: unknown;

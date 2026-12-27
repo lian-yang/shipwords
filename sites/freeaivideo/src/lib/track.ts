@@ -1,3 +1,6 @@
+import { photoEffects } from '~/photo-effects';
+import events from '~/template-events.json';
+
 // Only fixed, non-sensitive dimensions go to analytics. Never send a prompt,
 // reference, account identifier, checkout error, or order id.
 type Props = Record<string, string | number | boolean>;
@@ -8,6 +11,13 @@ type AnalyticsWindow = Window & {
 };
 
 const ALLOWED_EVENTS = new Set([
+  ...Object.values(events),
+  'template_payment_confirmed',
+  'template_open',
+  'template_view',
+  'template_download',
+  'template_play',
+  'template_photo_ready',
   'guide_generate_cta',
   'generate_click',
   'generate_started',
@@ -36,9 +46,11 @@ const ALLOWED_VALUES: Record<string, ReadonlySet<string>> = {
     'balance_shortfall',
     'insufficient_credits',
     'generator_cost',
+    'homepage',
     'checkout',
     'generation_mode',
     'signup_trial',
+    ...Object.values(photoEffects).map((effect) => effect.source),
     'trial_quota',
   ]),
   mode: new Set(['daily-trial', 'signup-trial', 'paid']),
@@ -82,6 +94,11 @@ export function track(name: string, props?: Props) {
   const safe = analyticsProperties(props);
   // The return URL contains an order id; no analytics should run on this page.
   if (window.location.pathname === '/billing/return') return;
+  // This describes the page where checkout started. Confirmed returns are measured separately.
+  if (name === 'checkout_start' || name === 'pricing_open') {
+    const effect = Object.values(photoEffects).find((item) => item.path === window.location.pathname);
+    if (effect) safe.template = effect.source;
+  }
   client.gtag?.('event', name, safe);
   client.rybbit?.event(name, safe);
 }
@@ -90,14 +107,15 @@ const PENDING_PAYMENT = 'freeaivideo:analytics:pending-payment';
 const confirmedInMemory = new Set<string>();
 
 /** Called only after the server confirms an order is paid, never from a redirect alone. */
-export function recordConfirmedPayment(order: string) {
+export function recordConfirmedPayment(order: string, next?: string) {
   if (typeof window === 'undefined' || !/^[a-zA-Z0-9_-]{1,128}$/.test(order)) return;
   if (confirmedInMemory.has(order)) return;
   try {
     const key = `freeaivideo:analytics:paid:${order}`;
     if (localStorage.getItem(key)) return;
     // Defer the event to the next clean URL; keep the order id in browser storage only.
-    sessionStorage.setItem(PENDING_PAYMENT, '1');
+    const effect = Object.values(photoEffects).find((item) => item.path === next);
+    sessionStorage.setItem(PENDING_PAYMENT, effect?.path ?? '1');
     localStorage.setItem(key, '1');
     confirmedInMemory.add(order);
   } catch {
@@ -110,7 +128,12 @@ export function flushConfirmedPayment() {
   if (typeof window === 'undefined' || window.location.pathname === '/billing/return') return;
   if (!(window as AnalyticsWindow).gtag && !(window as AnalyticsWindow).rybbit) return;
   try {
-    if (sessionStorage.getItem(PENDING_PAYMENT) !== '1') return;
+    const pending = sessionStorage.getItem(PENDING_PAYMENT);
+    if (!pending) return;
+    const effect = Object.values(photoEffects).find((item) => item.path === pending);
+    if (effect && effect.path === window.location.pathname) {
+      track('template_payment_confirmed', { source: effect.source });
+    }
     track('payment_confirmed');
     sessionStorage.removeItem(PENDING_PAYMENT);
   } catch {

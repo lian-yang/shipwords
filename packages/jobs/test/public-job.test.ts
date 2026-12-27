@@ -19,5 +19,14 @@ describe('publicJob', () => {
     const body = publicJob(job, 'https://example.com');
     expect(body.error).toEqual({ code: 'swap_not_applied' });
     expect(JSON.stringify(body)).not.toContain('similarity');
+    const rejected = publicJob(
+      {
+        ...job,
+        errorCode: 'billing_refunded',
+        errorMessage: 'Content safety checks rejected the input or generated output.',
+      },
+      'https://example.com',
+    );
+    expect(rejected.error).toEqual({ code: 'billing_refunded', reason: 'content_safety' });
   });
 });

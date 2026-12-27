@@ -17,6 +17,7 @@ import site from '../site.config';
 import { createSiteJob } from '../src/create-job.server';
 import { GenerationWorkflow } from '../src/generation-workflow.server';
 import models, { guestModels } from '../src/models.server';
+import { listings } from '../src/photo-effects';
 import type { TrialStatus } from '../src/trial-types';
 import { claimSignupTrial, getTrialStatus, SIGNUP_TRIAL_START } from '../src/trials.server';
 import { VIDEO_OPTIONS } from '../src/video-options';
@@ -100,6 +101,7 @@ function generationRequest(
     modelId?: string;
     parameters?: Record<string, unknown>;
     references?: unknown;
+    template?: string;
     origin?: string;
   } = {},
 ) {
@@ -117,6 +119,7 @@ function generationRequest(
       prompt: options.prompt ?? 'A boat crossing a quiet lake',
       parameters: options.parameters ?? { aspect_ratio: '16:9' },
       references: options.references,
+      template: options.template,
       recaptchaToken: options.token === undefined ? 'test-only-verification-token' : options.token,
     }),
   });
@@ -164,7 +167,18 @@ function pauseVerification() {
   return { started, resume: () => resume() };
 }
 
+function pngHeader(width: number, height: number) {
+  const bytes = new ArrayBuffer(24);
+  const view = new DataView(bytes);
+  view.setUint32(0, 0x89504e47);
+  view.setUint32(12, 0x49484452);
+  view.setUint32(16, width);
+  view.setUint32(20, height);
+  return bytes;
+}
+
 beforeEach(async () => {
+  await env.OUTPUTS.put('uploads/reference.jpg', pngHeader(768, 1024));
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
   await env.DB.batch(
@@ -354,6 +368,100 @@ describe('verified signup trial entitlement', () => {
 });
 
 describe('signup trial redemption and paid generation', () => {
+  it('creates a one-photo Dougie trial using the server choreography', async () => {
+    const { core } = fakeCore();
+    const job = await storedJob(
+      await createSiteJob(
+        core,
+        generationRequest('daily-trial', {
+          template: 'dougie-dog',
+          references: ['/files/uploads/reference.jpg'],
+        }),
+      ),
+    );
+    expect(job.prompt).toContain('Dougie-style');
+    expect(JSON.parse(job.inputJson).parameters).toMatchObject({
+      duration: 4,
+      resolution: '480p',
+      aspect_ratio: 'adaptive',
+    });
+  });
+
+  it.each([{ id: 'product-light', lead: 'product shot' }, ...listings])(
+    'uses the selected $id effect and advertised price even with custom input',
+    async ({ id, lead }) => {
+      const user = await newUser({ credits: 100 });
+      const { core } = fakeCore(user);
+      const job = await storedJob(
+        await createSiteJob(
+          core,
+          generationRequest('paid', {
+            modelId: 'minimax-h3-v2',
+            template: id,
+            references: ['/files/uploads/reference.jpg'],
+            prompt: 'untrusted replacement',
+            parameters: { resolution: '2K', duration: 15 },
+          }),
+        ),
+      );
+      expect(job.prompt).toContain(lead);
+      expect(JSON.parse(job.inputJson).parameters).toMatchObject({
+        resolution: '768P',
+        duration: 4,
+        aspect_ratio: 'adaptive',
+      });
+      expect(job.costCredits).toBe(7);
+      expect((await getBalance(db, user.id)).available).toBe(93);
+    },
+  );
+
+  it('does not turn an unknown template into a paid custom request', async () => {
+    const user = await newUser({ credits: 100 });
+    const { core, dispatch } = fakeCore(user);
+    const response = await createSiteJob(
+      core,
+      generationRequest('paid', {
+        modelId: 'minimax-h3-v2',
+        template: 'not-an-effect',
+        references: ['/files/uploads/reference.jpg'],
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect((await getBalance(db, user.id)).available).toBe(100);
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('rejects a small H3 photo before consuming the voucher', async () => {
+    const user = await newUser();
+    const { core, dispatch } = fakeCore(user);
+    await claimSignupTrial(core, trialRequest());
+    await env.OUTPUTS.put('uploads/small.png', pngHeader(207, 329));
+    const response = await createSiteJob(
+      core,
+      generationRequest('signup-trial', {
+        references: ['/files/uploads/small.png'],
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect(await quotaCount(`signup-trial:used:${user.id}`)).toBe(0);
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('rejects a panoramic H3 photo before spending credits', async () => {
+    const user = await newUser({ credits: 100 });
+    const { core } = fakeCore(user);
+    await env.OUTPUTS.put('uploads/tall.png', pngHeader(276, 1452));
+    const response = await createSiteJob(
+      core,
+      generationRequest('paid', {
+        modelId: 'minimax-h3-v2',
+        references: ['/files/uploads/tall.png'],
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect((await getBalance(db, user.id)).available).toBe(100);
+  });
+
   it.each(['daily-trial', 'signup-trial'] as const)(
     'rejects Seedance 2.5 in %s before consuming trial quota or dispatching',
     async (mode) => {

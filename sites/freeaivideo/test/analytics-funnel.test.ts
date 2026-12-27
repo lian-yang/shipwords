@@ -23,6 +23,17 @@ describe('funnel analytics privacy and payment confirmation', () => {
     });
   });
 
+  it('keeps the template separate from the checkout dialog entry point', () => {
+    const gtag = vi.fn();
+    vi.stubGlobal('window', { location: { pathname: '/product-video-effect' }, gtag });
+    track('checkout_start', { source: 'dialog', template: 'untrusted' });
+    expect(gtag).toHaveBeenCalledWith('event', 'checkout_start', {
+      site_key: 'freeaivideo',
+      entry_point: 'dialog',
+      template: 'product_light',
+    });
+  });
+
   it('only allows known dimensions and fixed values', () => {
     expect(
       analyticsProperties({
@@ -40,6 +51,19 @@ describe('funnel analytics privacy and payment confirmation', () => {
       site_key: 'freeaivideo',
       entry_point: 'trial_quota',
     });
+  });
+
+  it('counts a confirmed template return on the matching clean page only once', () => {
+    const gtag = vi.fn();
+    vi.stubGlobal('window', { location: { pathname: '/product-video-effect' }, gtag });
+    vi.stubGlobal('localStorage', storage());
+    vi.stubGlobal('sessionStorage', storage());
+    recordConfirmedPayment('order_effect', '/product-video-effect');
+    flushConfirmedPayment();
+    flushConfirmedPayment();
+    expect(gtag.mock.calls.filter((call) => call[1] === 'template_payment_confirmed')).toEqual([
+      ['event', 'template_payment_confirmed', { site_key: 'freeaivideo', entry_point: 'product_light' }],
+    ]);
   });
 
   it('queues only a confirmed payment, on a clean page, once per browser order', () => {

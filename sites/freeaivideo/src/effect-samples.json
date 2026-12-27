@@ -1,0 +1,14 @@
+{
+  "fx-pet-street-style": {
+    "lead": "Black sunglasses slide down onto your pet's eyes. A little chin lift completes the look.",
+    "input": "/examples/pet-input.png"
+  },
+  "fx-slow-motion-push": {
+    "lead": "The camera glides slowly toward the subject as the foreground slips past and the background softens.",
+    "input": "/case-koi.jpg"
+  },
+  "fx-new-year-2027-transition": {
+    "lead": "A gold spark climbs into the night sky and bursts into a wide cascade of gold and red fireworks.",
+    "input": "/case-lighthouse.jpg"
+  }
+}

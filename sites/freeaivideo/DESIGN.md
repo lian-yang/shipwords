@@ -46,6 +46,18 @@ Show a signed-in customer's available credit balance beside the account entry an
 
 In the existing examples section, show actual image inputs beside their generated clips, with each image and video clearly labelled. Use a two-card grid on desktop and one column on mobile; retain native video controls and avoid cropping portrait sources. Give the prompt, selected model and settings, and an honest note about visible limitations. Prompt reuse fills only the text field; it does not imply the reference image is copied.
 
+## Template-first home
+
+Lead with the generator and a real sample clip. On phones the form precedes the clip. Place the effects library after the generator. The first row shows actual clips with a single image requirement and a clear creation link. Separate experimental effects without renders and editable prompt guides. Give the full generator its own #tool anchor, preserving presets, resumed drafts and direct links. On narrow screens keep the sample and action together. Use a consistent dark indigo surface with warm photography, restrained lavender accents, and native playback controls.
+
+Photo Slice stays in the experimental group. Its three strips illustrate the motion on the original bottle photo or the selected upload. Label this as an illustration, keep it separate from generated video plays, and show the render cost before upload. Only animate on request.
+
+Use opt-in motion sketches for reviewed experimental templates without clips. Keep the gallery still. Show six experimental cards initially and expose the full set through search, categories and the expansion button. Match each sketch to its reviewed motion before displaying it. Keep upload thumbnails separate from illustrations.
+
+### Local effect desk
+
+Keep three dated suggestions above the fold. Use one focused editor and one explicit local listing step. Separate evidence, public English copy and the no-render preview. Hide older signals, operations and the catalog behind disclosures. Never imply a sample exists for an experimental effect.
+
 ## GIF export
 
 Keep the original download visible. Expand GIF controls inline, with one local, silent looping preview and the measured file size beside the save action. GIF pages pair a focused prompt and photo instructions with the existing composer, with dark indigo surfaces and lavender controls. Keep the local video converter separate from credit-consuming generation.

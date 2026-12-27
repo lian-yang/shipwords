@@ -43,7 +43,7 @@ function ReturnPage() {
         if (!active) return;
         setState(status);
         if (status !== 'paid') return;
-        recordConfirmedPayment(order);
+        recordConfirmedPayment(order, next);
         notifyCreditsChanged();
         timer = window.setTimeout(() => window.location.assign(next), CONTINUE_DELAY_MS);
       });
