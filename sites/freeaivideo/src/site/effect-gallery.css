@@ -157,6 +157,9 @@
   background: linear-gradient(115deg, #211c35, #131323);
   padding: 18px 22px;
 }
+.effect-experiments a[hidden] {
+  display: none;
+}
 .effect-experiments a:last-child {
   background: linear-gradient(110deg, #172438, #141726);
 }

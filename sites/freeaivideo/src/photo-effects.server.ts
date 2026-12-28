@@ -8,6 +8,12 @@ import {
 } from './photo-effects';
 
 const motionDirections: Record<Motion, string> = {
+  'fx-face-stretch':
+    'Keep the eyes, nose, hair and background fixed. Pull the cheeks gently sideways in sync, widening the smile. Release with one soft bounce and return to the original proportions. Preserve identity. No hands or extra teeth.',
+  'fx-tabletop-race':
+    'Draw a small side-view racing car in creamy chalk strokes on the left side of the surface. A miniature checkered flag appears on the right. Spin the wheels and accelerate the car along the tabletop past the flag, trailing a wisp of chalk dust. Lock the camera and preserve the objects in the photo.',
+  'fx-midnight-clock':
+    'Hold the camera still. In the open sky, trace a fine gold clock face with twelve small ticks and no numerals. Hold the short hand upright while the long hand sweeps clockwise from nine to twelve. At alignment the dial breaks into tiny fading points of light. Leave the city unchanged.',
   'fx-rainbow-breath':
     'Start the ribbon at the lips. Let the colors fan out in a single soft arc. Keep the face still and the eyes natural.',
   'fx-dog-hearts':

@@ -6,6 +6,76 @@ import './motion-art.css';
 type Sketch = Exclude<Motion, 'fx-photo-slice'>;
 
 const sketches = {
+  'fx-face-stretch': {
+    tint: '#804654',
+    art: (
+      <>
+        <g stroke="#ffb488">
+          <path d="M35 63 22 50 M28 75 12 70 M165 63 178 50 M172 75 188 70" />
+        </g>
+        <g className="sketch-stretch">
+          <path d="M50 94C50 66 71 44 100 44S150 66 150 94Q172 151 100 156Q28 151 50 94Z" fill="#ffc264" />
+          <g fill="#ff8077" stroke="none">
+            <ellipse cx="66" cy="110" rx="11" ry="7" />
+            <ellipse cx="134" cy="110" rx="11" ry="7" />
+          </g>
+          <path d="M77 115 Q100 151 123 115 Q100 125 77 115Z" stroke="#502139" fill="#a33458" />
+        </g>
+        <path d="M70 94q9-18 18 0 M112 94q9-18 18 0" stroke="#502139" strokeWidth="6" />
+        <Sparkle x={134} y={26} size={26} fill="#ffe4aa" />
+      </>
+    ),
+  },
+  'fx-tabletop-race': {
+    tint: '#18545a',
+    art: (
+      <>
+        <path d="M10 140H190 M38 151h54 M105 151h16" stroke="#80d7cd" strokeWidth="2" />
+        <path d="M147 124V54h36v27h-36" />
+        <path fill="#fff1ea" stroke="none" d="M147 54h12v13.5h-12zM171 54h12v13.5h-12zM159 67.5h12V81h-12z" />
+        <g className="sketch-race">
+          <g className="sketch-chalk">
+            <path
+              pathLength={1}
+              d="M41 121H34V104L53 101 65 84H90L103 101 118 106 122 121H110M91 121H60M54 101H103M79 86V101M34 104L29 94H19"
+            />
+            {[51, 100].map((x) => (
+              <circle key={x} pathLength={1} cx={x} cy="121" r="10" stroke="#ffca69" />
+            ))}
+            <path pathLength={1} d="M11 112H24M17 122H26" stroke="#ffca69" />
+          </g>
+        </g>
+      </>
+    ),
+  },
+  'fx-midnight-clock': {
+    tint: '#383578',
+    art: (
+      <>
+        <path
+          d="M0 174H20V155H37V170H55V143H75V161H104V153H127V167H145V135H163V158H182V148H200V200H0Z"
+          fill="#191630"
+          stroke="none"
+        />
+        <path d="M60 154h6m-6 9h6m84-17h7m-7 9h7m-44 10h5m64 3h7" strokeWidth="3" stroke="#ffc776" />
+        <g className="sketch-dial" stroke="#ffda85">
+          <circle cx="100" cy="79" r="54" strokeWidth="2" />
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => (
+            <path key={angle} transform={`rotate(${angle} 100 79)`} d="M100 32v5" />
+          ))}
+          <path d="M100 79V53" strokeWidth="6" />
+          <path className="sketch-hand" d="M100 79H64" />
+          <circle cx="100" cy="79" r="3" fill="#fff1ea" />
+        </g>
+        <g className="sketch-stars" fill="#ffda85">
+          <Sparkle x={24} y={38} size={21} />
+          <Sparkle x={140} y={85} size={28} />
+          <Sparkle x={98} y={24} size={14} />
+          <Sparkle x={64} y={97} size={16} />
+        </g>
+      </>
+    ),
+  },
   'fx-rainbow-breath': {
     tint: '#563786',
     art: (

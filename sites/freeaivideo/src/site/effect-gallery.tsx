@@ -54,7 +54,7 @@ export function EffectGallery() {
   });
   const preview = visible.filter((id) => effectDetails[id].video);
   const experimental = visible.filter((id) => !effectDetails[id].video);
-  const shown = expanded || query.trim() || group !== 'all' ? experimental : experimental.slice(0, 6);
+  const shown = expanded || query.trim() || group !== 'all' ? experimental.length : 6;
   const results =
     group === 'photo'
       ? []
@@ -149,12 +149,18 @@ export function EffectGallery() {
       )}
       {experimental.length > 0 && (
         <div className="effect-experiments">
-          {shown.map((id) => {
+          {/* Keep links in the initial HTML, but defer offscreen SVGs until the list opens. */}
+          {experimental.map((id, index) => {
             const item = effectDetails[id];
             const { source, path } = photoEffects[id];
             return (
-              <a href={path} key={id} onClick={() => track('template_open', { source })}>
-                {item.motion && <MotionFrame motion={item.motion} />}
+              <a
+                href={path}
+                key={id}
+                hidden={index >= shown}
+                onClick={() => track('template_open', { source })}
+              >
+                {index < shown && item.motion && <MotionFrame motion={item.motion} />}
                 <span>
                   <small>{m.home_effect_experiment()}</small>
                   <strong>{item.title()}</strong>
@@ -166,9 +172,9 @@ export function EffectGallery() {
           })}
         </div>
       )}
-      {shown.length < experimental.length && (
+      {shown < experimental.length && (
         <button className="link-button effect-expand" type="button" onClick={() => setExpanded(true)}>
-          {m.home_effect_more_templates()} ({experimental.length - shown.length})
+          {m.home_effect_more_templates()} ({experimental.length - shown})
         </button>
       )}
       {results.length > 0 && (

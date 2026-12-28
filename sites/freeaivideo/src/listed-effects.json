@@ -1,5 +1,26 @@
 [
   {
+    "id": "fx-face-stretch",
+    "category": "camera-fx",
+    "title": "Face Stretch Filter for Photos",
+    "lead": "Both cheeks stretch out like soft rubber, then spring back into a smile.",
+    "tip": "Use a front-facing photo of one consenting adult. Leave space on both sides of the face."
+  },
+  {
+    "id": "fx-tabletop-race",
+    "category": "camera-fx",
+    "title": "Tabletop Race Car Animation",
+    "lead": "A tiny chalk race car draws itself on the table and zips past a checkered flag.",
+    "tip": "Choose a clear tabletop with room for a left-to-right race. A low angle works best."
+  },
+  {
+    "id": "fx-midnight-clock",
+    "category": "camera-fx",
+    "title": "Midnight Clock Animation",
+    "lead": "A gold clock appears above the skyline. Its hands meet at midnight and the dial dissolves into stars.",
+    "tip": "Choose a night scene with a low skyline and plenty of open sky for the clock."
+  },
+  {
     "id": "fx-rainbow-breath",
     "category": "camera-fx",
     "title": "Rainbow Breath",

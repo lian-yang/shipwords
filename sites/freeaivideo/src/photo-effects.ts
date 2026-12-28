@@ -13,6 +13,10 @@ interface Listing {
 
 // An edited motion must not keep the illustration or render instructions of its previous version.
 const motionLeads = {
+  'fx-face-stretch': 'Both cheeks stretch out like soft rubber, then spring back into a smile.',
+  'fx-tabletop-race': 'A tiny chalk race car draws itself on the table and zips past a checkered flag.',
+  'fx-midnight-clock':
+    'A gold clock appears above the skyline. Its hands meet at midnight and the dial dissolves into stars.',
   'fx-rainbow-breath': 'A thin rainbow ribbon curls out with one gentle breath, then fades into the air.',
   'fx-dog-hearts': 'A dog tilts its head as three pink hearts float up between its ears.',
   'fx-calendar-flip-2027': 'A paper corner lifts and a single page flips over to reveal your 2027 calendar.',
