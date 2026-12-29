@@ -1,5 +1,12 @@
 [
   {
+    "id": "fx-camera-focus",
+    "category": "camera-fx",
+    "title": "Rack Focus Effect from One Photo",
+    "lead": "The background starts sharp, then the camera shifts focus to the object closest to you.",
+    "tip": "Leave a clear gap between a foreground object and a detailed background. Keep both in focus when you take the photo."
+  },
+  {
     "id": "fx-face-stretch",
     "category": "camera-fx",
     "title": "Face Stretch Filter for Photos",

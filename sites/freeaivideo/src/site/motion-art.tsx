@@ -6,6 +6,28 @@ import './motion-art.css';
 type Sketch = Exclude<Motion, 'fx-photo-slice'>;
 
 const sketches = {
+  'fx-camera-focus': {
+    tint: '#21596c',
+    art: (
+      <>
+        <g className="sketch-distant" stroke="none">
+          <circle cx="135" cy="54" r="24" fill="#ffca73" />
+          <path d="M13 103 64 39 104 87 129 71 187 114H13Z" fill="#80d7cd" />
+          <path d="m43 65 21-26 20 24-14-5-7 8-8-7Z" fill="#fff1ea" />
+          <path d="M12 108 58 84 91 98 149 65 188 93V130H12Z" fill="#338097" />
+          <path d="M12 116Q77 85 111 111T188 91V133H12Z" fill="#133f52" />
+        </g>
+        <g className="sketch-near">
+          <path d="M12 163H188M46 172H127" stroke="#ffbd88" />
+          <path d="M115 117C154 105 155 148 113 146" stroke="#ff9364" strokeWidth="9" />
+          <path d="M46 107V139Q46 162 71 162H94Q118 162 118 139V107" fill="#ff8252" />
+          <ellipse cx="82" cy="107" rx="36" ry="9" fill="#612f38" />
+          <path d="M58 127V137Q58 146 65 149" stroke="#ffe2b3" />
+        </g>
+        <path d="M14 43V21H36M164 21H186V43M14 157V179H36M164 179H186V157" strokeWidth="3" />
+      </>
+    ),
+  },
   'fx-face-stretch': {
     tint: '#804654',
     art: (

@@ -43,6 +43,23 @@
 .motion-playing .sketch-tilt {
   --action: sketch-tilt;
 }
+.motion-playing .sketch-distant {
+  --action: sketch-focus;
+}
+.motion-playing .sketch-near {
+  --action: sketch-focus;
+  animation-direction: reverse;
+}
+@keyframes sketch-focus {
+  0%,
+  25% {
+    filter: blur(0);
+  }
+  75%,
+  100% {
+    filter: blur(3px);
+  }
+}
 .motion-playing .sketch-rise {
   --action: sketch-rise;
 }

@@ -8,6 +8,8 @@ import {
 } from './photo-effects';
 
 const motionDirections: Record<Motion, string> = {
+  'fx-camera-focus':
+    'Lock the framing and lens position. Begin with the far plane crisp and the nearest distinct object softly defocused. Over the middle two seconds pull focus smoothly to that object, letting distant details fall into optical blur. Hold the near plane sharp for the last second. Preserve the original edges, colors and light. No physical movement, zoom, cuts, added objects or overlays.',
   'fx-face-stretch':
     'Keep the eyes, nose, hair and background fixed. Pull the cheeks gently sideways in sync, widening the smile. Release with one soft bounce and return to the original proportions. Preserve identity. No hands or extra teeth.',
   'fx-tabletop-race':

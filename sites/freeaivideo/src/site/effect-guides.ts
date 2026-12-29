@@ -10,6 +10,17 @@ interface EffectGuide {
 }
 
 const effectGuides: Partial<Record<string, EffectGuide>> = {
+  'fx-camera-focus': {
+    description:
+      'Make a four-second rack focus video from one photo. Shift attention from the background to a nearby object. Preview the focus pull for free before using credits.',
+    question: 'How do I frame a photo for a focus pull?',
+    advice:
+      'Try a coffee cup on a windowsill with rooftops across the street. Place the cup in the lower third and leave the skyline visible above the rim. Turn off portrait mode so the rooftops still have detail at the start. A flat wall gives the effect little depth to work with. The template chooses the foreground subject automatically.',
+    related: {
+      path: '/effects/fx-slow-motion-push',
+      label: 'Move the camera closer with a slow push-in',
+    },
+  },
   'fx-face-stretch': {
     description:
       'Turn one selfie into a four-second face stretch video. Preview the cheek bounce for free, then use credits to animate your own photo.',

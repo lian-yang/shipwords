@@ -13,6 +13,8 @@ interface Listing {
 
 // An edited motion must not keep the illustration or render instructions of its previous version.
 const motionLeads = {
+  'fx-camera-focus':
+    'The background starts sharp, then the camera shifts focus to the object closest to you.',
   'fx-face-stretch': 'Both cheeks stretch out like soft rubber, then spring back into a smile.',
   'fx-tabletop-race': 'A tiny chalk race car draws itself on the table and zips past a checkered flag.',
   'fx-midnight-clock':
