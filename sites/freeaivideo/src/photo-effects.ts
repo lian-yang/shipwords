@@ -13,6 +13,8 @@ interface Listing {
 
 // An edited motion must not keep the illustration or render instructions of its previous version.
 const motionLeads = {
+  'fx-vhs-tracking':
+    'A band of static rolls up the picture. The colors slip sideways, then snap back into sync.',
   'fx-camera-focus':
     'The background starts sharp, then the camera shifts focus to the object closest to you.',
   'fx-face-stretch': 'Both cheeks stretch out like soft rubber, then spring back into a smile.',

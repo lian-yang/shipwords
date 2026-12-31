@@ -10,6 +10,17 @@ interface EffectGuide {
 }
 
 const effectGuides: Partial<Record<string, EffectGuide>> = {
+  'fx-vhs-tracking': {
+    description:
+      'Turn one photo into a four-second VHS glitch video with rolling static and a brief color split. Preview the tracking effect for free before using credits.',
+    question: 'What makes a VHS tracking glitch stand out?',
+    advice:
+      'Try a street photo with a bright shop window against a dark building. The window frame makes the sideways wobble easy to see as the static passes. Keep fine lettering out of the shot because it can break up during the color split. The effect simulates a tape losing its signal. It won’t repair damaged footage.',
+    related: {
+      path: '/effects/fx-retro-film',
+      label: 'Try warm film grain and a light leak',
+    },
+  },
   'fx-camera-focus': {
     description:
       'Make a four-second rack focus video from one photo. Shift attention from the background to a nearby object. Preview the focus pull for free before using credits.',

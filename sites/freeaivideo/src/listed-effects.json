@@ -1,5 +1,12 @@
 [
   {
+    "id": "fx-vhs-tracking",
+    "category": "camera-fx",
+    "title": "VHS Tracking Glitch Effect for Photos",
+    "lead": "A band of static rolls up the picture. The colors slip sideways, then snap back into sync.",
+    "tip": "Choose one sharp photo with strong vertical edges, like a street at dusk. Leave the top and bottom clear of text."
+  },
+  {
     "id": "fx-camera-focus",
     "category": "camera-fx",
     "title": "Rack Focus Effect from One Photo",

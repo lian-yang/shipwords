@@ -6,6 +6,38 @@ import './motion-art.css';
 type Sketch = Exclude<Motion, 'fx-photo-slice'>;
 
 const sketches = {
+  'fx-vhs-tracking': {
+    tint: '#483471',
+    art: (
+      <>
+        <rect x="10" y="26" width="180" height="145" rx="22" fill="#28213e" stroke="#c5b0ed" />
+        <rect x="22" y="38" width="156" height="110" rx="13" fill="#553d94" stroke="none" />
+        <g className="sketch-signal" stroke="none">
+          <circle cx="111" cy="86" r="32" fill="#ff9978" />
+          <path fill="#f6529e" d="M32 135V87H53V65H70V112H98V98H122V78H147V55H163V135Z" />
+          <path fill="#48f1ec" d="M37 136V91H58V69H75V116H103V102H127V82H152V59H168V136Z" />
+          <path fill="#161731" d="M35 139V90H56V68H73V115H101V101H125V81H150V58H166V139Z" />
+          <path
+            stroke="#ffd394"
+            strokeWidth="3"
+            strokeDasharray="2 7"
+            d="M63 77v29M134 89v36M158 68v35M44 99v25"
+          />
+        </g>
+        <path
+          d="M28 54h144M28 70h144M28 86h144M28 102h144M28 118h144M28 134h144"
+          opacity=".24"
+          strokeWidth="2"
+        />
+        <g className="sketch-tracking" strokeWidth="3">
+          <path strokeDasharray="16 5 2 4 28 2 7 5" d="M27 89h146M35 96h133" />
+          <path stroke="#6fffee" strokeDasharray="4 6 24 3 8 2" d="M30 92h139" />
+        </g>
+        <path d="M36 159h55" stroke="#0e0d1d" strokeWidth="6" />
+        <circle cx="151" cy="159" r="3" fill="#ff7653" stroke="none" />
+      </>
+    ),
+  },
   'fx-camera-focus': {
     tint: '#21596c',
     art: (

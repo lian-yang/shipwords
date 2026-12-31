@@ -8,6 +8,8 @@ import {
 } from './photo-effects';
 
 const motionDirections: Record<Motion, string> = {
+  'fx-vhs-tracking':
+    'Roll one narrow band of tape noise from bottom to top over the middle two seconds. Bend vertical edges slightly inside the moving band. Briefly offset red and cyan channels at the midpoint, then restore clean alignment and hold the original frame. Keep the scene and camera still. No flashing, cuts, dates, overlays or player controls.',
   'fx-camera-focus':
     'Lock the framing and lens position. Begin with the far plane crisp and the nearest distinct object softly defocused. Over the middle two seconds pull focus smoothly to that object, letting distant details fall into optical blur. Hold the near plane sharp for the last second. Preserve the original edges, colors and light. No physical movement, zoom, cuts, added objects or overlays.',
   'fx-face-stretch':

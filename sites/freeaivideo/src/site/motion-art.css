@@ -43,6 +43,45 @@
 .motion-playing .sketch-tilt {
   --action: sketch-tilt;
 }
+.motion-playing .sketch-tracking {
+  --action: sketch-tracking;
+}
+.motion-playing .sketch-signal {
+  --action: sketch-signal;
+}
+@keyframes sketch-tracking {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+@keyframes sketch-signal {
+  0%,
+  38%,
+  65%,
+  100% {
+    transform: translateX(0);
+    filter: none;
+  }
+  48% {
+    transform: translateX(-3px);
+    filter: drop-shadow(6px 0 #50efff);
+  }
+  54% {
+    transform: translateX(3px);
+    filter: drop-shadow(-6px 0 #fa4791);
+  }
+}
 .motion-playing .sketch-distant {
   --action: sketch-focus;
 }
